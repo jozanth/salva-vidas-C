@@ -1,0 +1,3337 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C — Guia de Prova | Programação e Algoritmos</title>
+<meta name="description" content="Resumo de estudo de linguagem C: fundamentos, seleção, repetição, vetores, matrizes, strings, funções e recursividade, com simulado e pegadinhas de prova.">
+<style>
+/* ===== TOKENS ===== */
+:root {
+  --bg: #f3efe7;
+  --surface: #fffdf9;
+  --surface-2: #ece5d8;
+  --ink: #17202b;
+  --muted: #5d6a78;
+  --line: #ded5c6;
+  --brand: #0e5a63;
+  --brand-2: #147d7d;
+  --brand-soft: #dff1ef;
+  --red: #b3261e;      --red-bg: #fdeceb;    --red-line: #f3c2be;
+  --amber: #8a5a00;    --amber-bg: #fff3d1;  --amber-line: #f0d48a;
+  --green: #1c6b3c;    --green-bg: #e5f4e9;  --green-line: #b9dfc4;
+  --blue: #1d4ed8;     --blue-bg: #e9efff;   --blue-line: #c3d3fb;
+  --purple: #6326c9;   --purple-bg: #f1e9ff; --purple-line: #d8c4fb;
+  --code-bg: #0f1723;
+  --code-ink: #dbe7f3;
+  --shadow: 0 10px 30px rgba(23, 32, 43, .08);
+  --radius: 16px;
+  --sidebar-w: 286px;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #0b1017;
+  --surface: #121a24;
+  --surface-2: #1a2532;
+  --ink: #e7eef7;
+  --muted: #9bacbf;
+  --line: #263444;
+  --brand: #6ee7d7;
+  --brand-2: #2dd4bf;
+  --brand-soft: #123a3a;
+  --red: #ff8a80;      --red-bg: #2a1515;    --red-line: #5a2a2a;
+  --amber: #ffd166;    --amber-bg: #2a2110;  --amber-line: #5a4a1f;
+  --green: #86efac;    --green-bg: #10251a;  --green-line: #245a36;
+  --blue: #93b4ff;     --blue-bg: #121c33;   --blue-line: #2a3f6b;
+  --purple: #c4b5fd;   --purple-bg: #1d1533; --purple-line: #3f2d6b;
+  --code-bg: #0a0f16;
+  --code-ink: #dbe7f3;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}
+
+/* ===== RESET / BASE ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(20, 125, 125, .10), transparent 60%),
+    radial-gradient(700px 500px at 0% 100%, rgba(99, 38, 201, .07), transparent 60%);
+}
+[data-theme="dark"] body::before {
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(45, 212, 191, .10), transparent 60%),
+    radial-gradient(700px 500px at 0% 100%, rgba(196, 181, 253, .07), transparent 60%);
+}
+img { max-width: 100%; }
+a { color: var(--brand); }
+h1, h2, h3, h4 { line-height: 1.2; color: var(--ink); }
+h3 { font-size: 1.18rem; margin: 30px 0 10px; letter-spacing: -.01em; }
+h4 { font-size: 1rem; margin: 22px 0 8px; }
+p { margin: 0 0 12px; }
+ul, ol { margin: 0 0 14px; padding-left: 22px; }
+li { margin: 4px 0; }
+strong { font-weight: 700; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+::selection { background: var(--brand-soft); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; border-radius: 4px; }
+
+/* ===== PROGRESS / MOBILE BAR ===== */
+#progress {
+  position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+  background: linear-gradient(90deg, var(--brand), var(--purple));
+  z-index: 1200; transition: width .1s linear;
+}
+.mobile-bar {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0; height: 60px;
+  align-items: center; gap: 10px; padding: 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  z-index: 1000;
+}
+.mobile-title { font-weight: 700; font-size: .92rem; flex: 1; }
+.icon-btn {
+  display: grid; place-items: center;
+  width: 38px; height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--brand-2); color: var(--brand); }
+.overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 890;
+  background: rgba(6, 10, 16, .55);
+  backdrop-filter: blur(2px);
+}
+.overlay.show { display: block; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  position: fixed; inset: 0 auto 0 0;
+  width: var(--sidebar-w);
+  display: flex; flex-direction: column;
+  padding: 20px 16px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  z-index: 900;
+  scrollbar-width: thin;
+}
+.brand { display: flex; align-items: center; gap: 12px; padding: 2px 6px 14px; border-bottom: 1px solid var(--line); }
+.brand-badge {
+  width: 46px; height: 46px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  color: #fff;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 1.45rem; font-weight: 800;
+  box-shadow: 0 6px 16px rgba(14, 90, 99, .28);
+}
+.brand-text strong { display: block; font-size: .98rem; line-height: 1.2; }
+.brand-text span { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }
+.nav { flex: 1; padding-top: 8px; }
+.nav-group-label {
+  margin: 18px 8px 6px;
+  font-size: .66rem; font-weight: 800;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted);
+}
+.nav a {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: .88rem;
+  transition: background .15s, color .15s;
+}
+.nav a:hover { background: var(--surface-2); }
+.nav a.active { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+.nav .num { font-family: "Cascadia Code", Consolas, monospace; font-size: .72rem; color: var(--muted); width: 20px; flex: none; }
+.nav .p0 {
+  margin-left: auto;
+  font-size: .58rem; font-weight: 800; letter-spacing: .06em;
+  color: var(--purple); background: var(--purple-bg);
+  border: 1px solid var(--purple-line);
+  padding: 1px 6px; border-radius: 999px;
+}
+.side-footer { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 12px; }
+.review-progress {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: .76rem; color: var(--muted); margin-bottom: 10px;
+}
+.review-progress strong { color: var(--green); font-family: "Cascadia Code", Consolas, monospace; }
+.side-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.side-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 9px;
+  background: var(--surface-2); color: var(--ink);
+  font-size: .76rem; font-weight: 600; cursor: pointer;
+}
+.side-btn:hover { border-color: var(--brand-2); color: var(--brand); }
+
+/* ===== MAIN LAYOUT ===== */
+.main { margin-left: var(--sidebar-w); padding: 38px clamp(18px, 4vw, 56px) 80px; }
+.wrap { max-width: 1000px; margin: 0 auto; }
+
+/* ===== HERO ===== */
+.hero { padding: 8px 0 4px; }
+.hero-grid { display: grid; grid-template-columns: 1.55fr .85fr; gap: 28px; align-items: center; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: .7rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase;
+  color: var(--brand); margin-bottom: 10px;
+}
+.eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--brand); display: inline-block; }
+.hero h1 {
+  margin: 0 0 14px;
+  font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+  letter-spacing: -.035em;
+  line-height: 1.06;
+}
+.hero h1 em { font-style: normal; color: var(--brand); }
+.lede { font-size: 1.06rem; color: var(--muted); max-width: 62ch; margin-bottom: 18px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .72rem; font-weight: 600;
+}
+.badge strong { color: var(--ink); }
+.hero-side {
+  position: relative; overflow: hidden;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(155deg, var(--surface), var(--surface-2));
+  box-shadow: var(--shadow);
+}
+.hero-side::after {
+  content: "C";
+  position: absolute; right: -8px; bottom: -52px;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 170px; font-weight: 900; line-height: 1;
+  color: var(--brand); opacity: .08; pointer-events: none;
+}
+.hero-side h2 { margin: 0 0 10px; font-size: .72rem; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
+.hero-side ol { margin: 0; padding-left: 20px; position: relative; z-index: 1; }
+.hero-side li { margin: 9px 0; font-size: .88rem; }
+.hero-side li strong { color: var(--brand); }
+.hero-side .mini { margin-top: 14px; font-size: .72rem; color: var(--muted); position: relative; z-index: 1; }
+
+/* ===== SECTIONS ===== */
+.section { margin-top: 54px; scroll-margin-top: 84px; }
+.section-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+.section-num {
+  flex: none; width: 42px; height: 42px;
+  display: grid; place-items: center;
+  border-radius: 12px;
+  background: var(--ink); color: var(--surface);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: .85rem; font-weight: 800;
+}
+.section-head h2 { margin: 0; font-size: clamp(1.45rem, 2.7vw, 1.95rem); letter-spacing: -.02em; }
+.section-sub { margin: 3px 0 0; color: var(--muted); font-size: .9rem; }
+.review {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+  font-size: .74rem; color: var(--muted); cursor: pointer; user-select: none;
+  padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface);
+}
+.review input { width: 15px; height: 15px; accent-color: var(--green); cursor: pointer; }
+.review:has(input:checked) { color: var(--green); border-color: var(--green-line); background: var(--green-bg); }
+
+/* ===== COMPONENTS ===== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.muted { color: var(--muted); }
+.small { font-size: .84rem; }
+.tiny { font-size: .74rem; }
+.center { text-align: center; }
+.mt-0 { margin-top: 0; }
+.mb-0 { margin-bottom: 0; }
+.divider { height: 1px; background: var(--line); margin: 26px 0; border: 0; }
+
+/* priority cards */
+.priority-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 13px; margin: 18px 0 8px; }
+.priority { position: relative; overflow: hidden; padding: 16px; border: 1px solid; border-radius: 14px; }
+.priority .tag { display: block; font-size: .64rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+.priority h3 { margin: 0 0 6px; font-size: .98rem; }
+.priority p { margin: 0; font-size: .8rem; color: var(--muted); }
+.priority.p0 { background: var(--purple-bg); border-color: var(--purple-line); }
+.priority.p0 .tag, .priority.p0 h3 { color: var(--purple); }
+.priority.p1 { background: var(--red-bg); border-color: var(--red-line); }
+.priority.p1 .tag, .priority.p1 h3 { color: var(--red); }
+.priority.p2 { background: var(--amber-bg); border-color: var(--amber-line); }
+.priority.p2 .tag, .priority.p2 h3 { color: var(--amber); }
+.priority.p3 { background: var(--green-bg); border-color: var(--green-line); }
+.priority.p3 .tag, .priority.p3 h3 { color: var(--green); }
+
+/* callouts */
+.callout {
+  margin: 18px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left-width: 5px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.callout .callout-title {
+  display: flex; align-items: center; gap: 7px;
+  margin-bottom: 5px;
+  font-size: .76rem; font-weight: 800;
+  letter-spacing: .07em; text-transform: uppercase;
+}
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout.danger { background: var(--red-bg); border-color: var(--red-line); border-left-color: var(--red); }
+.callout.danger .callout-title { color: var(--red); }
+.callout.warn { background: var(--amber-bg); border-color: var(--amber-line); border-left-color: var(--amber); }
+.callout.warn .callout-title { color: var(--amber); }
+.callout.tip { background: var(--green-bg); border-color: var(--green-line); border-left-color: var(--green); }
+.callout.tip .callout-title { color: var(--green); }
+.callout.info { background: var(--blue-bg); border-color: var(--blue-line); border-left-color: var(--blue); }
+.callout.info .callout-title { color: var(--blue); }
+.callout.star { background: var(--purple-bg); border-color: var(--purple-line); border-left-color: var(--purple); }
+.callout.star .callout-title { color: var(--purple); }
+
+/* definitions */
+.def-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 14px 0; }
+.def { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.def strong { display: block; color: var(--brand); margin-bottom: 3px; font-size: .88rem; }
+.def p { margin: 0; font-size: .84rem; color: var(--muted); }
+
+/* pills / tags */
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 9px; border-radius: 999px;
+  font-size: .64rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+  border: 1px solid; vertical-align: middle;
+}
+.pill.p0 { color: var(--purple); background: var(--purple-bg); border-color: var(--purple-line); }
+.pill.p1 { color: var(--red); background: var(--red-bg); border-color: var(--red-line); }
+.pill.p2 { color: var(--amber); background: var(--amber-bg); border-color: var(--amber-line); }
+.pill.p3 { color: var(--green); background: var(--green-bg); border-color: var(--green-line); }
+.pill.info { color: var(--blue); background: var(--blue-bg); border-color: var(--blue-line); }
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+
+/* tables */
+.table-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+th {
+  text-align: left; padding: 10px 12px;
+  background: var(--surface-2); color: var(--muted);
+  font-size: .68rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+  white-space: nowrap;
+}
+td { padding: 9px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+tbody tr:hover td { background: var(--surface-2); }
+td code, th code { white-space: nowrap; }
+.mini-table { font-size: .8rem; }
+.mini-table td, .mini-table th { padding: 7px 9px; }
+
+/* inline code */
+p code, li code, td code, th code, .def code, .callout code, .q code, .trap code {
+  font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+  font-size: .84em;
+  background: var(--surface-2);
+  color: var(--brand);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: .08em .34em;
+  white-space: nowrap;
+}
+
+/* code blocks */
+.code-block {
+  margin: 16px 0;
+  border: 1px solid #223044;
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--code-bg);
+  box-shadow: 0 8px 24px rgba(8, 13, 22, .18);
+}
+.code-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px;
+  background: #0b121b;
+  border-bottom: 1px solid #1e293b;
+  color: #8fa3b8;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: .7rem; letter-spacing: .04em;
+}
+.dots { display: flex; gap: 5px; }
+.dot { display: block; width: 9px; height: 9px; border-radius: 50%; }
+.dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+.code-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.copy-btn {
+  border: 1px solid #2a3a4f; border-radius: 6px;
+  background: #111b28; color: #a9bccf;
+  font-family: inherit; font-size: .66rem; font-weight: 600;
+  padding: 3px 8px; cursor: pointer;
+}
+.copy-btn:hover { color: #fff; border-color: #4b6580; }
+pre {
+  margin: 0; padding: 15px 16px;
+  overflow-x: auto;
+  font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+  font-size: .84rem; line-height: 1.62;
+  color: var(--code-ink);
+  tab-size: 2;
+}
+pre code { font-family: inherit; }
+.code-block code {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  white-space: inherit;
+}
+.tok-com { color: #6b7f95; font-style: italic; }
+.tok-str { color: #a5d6a7; }
+.tok-pre { color: #c792ea; }
+.tok-key { color: #82aaff; font-weight: 600; }
+.tok-type { color: #4ec9b0; }
+.tok-fn { color: #ffcb6b; }
+.tok-num { color: #f78c6c; }
+.output {
+  margin: 10px 0 16px;
+  padding: 10px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: .82rem;
+  white-space: pre-wrap;
+}
+.output::before {
+  content: "SAÍDA";
+  display: block;
+  margin-bottom: 4px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: .6rem; font-weight: 800; letter-spacing: .13em;
+  color: var(--muted);
+}
+.formula {
+  display: inline-block;
+  margin: 6px 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: .84rem;
+}
+
+/* details / answers */
+details.answer {
+  margin: 12px 0;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+details.answer summary {
+  display: flex; align-items: center; gap: 8px;
+  padding: 11px 0;
+  color: var(--brand);
+  font-weight: 700; font-size: .86rem;
+  cursor: pointer; list-style: none;
+}
+details.answer summary::-webkit-details-marker { display: none; }
+details.answer summary::before { content: "▸"; transition: transform .18s; }
+details.answer[open] summary::before { transform: rotate(90deg); }
+.answer-body { padding: 12px 0 14px; border-top: 1px dashed var(--line); }
+.answer-body p:last-child { margin-bottom: 0; }
+
+/* questions */
+.q {
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.q-head { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; flex-wrap: wrap; }
+.q-num {
+  display: grid; place-items: center;
+  min-width: 28px; height: 28px; padding: 0 6px;
+  border-radius: 8px;
+  background: var(--ink); color: var(--surface);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: .72rem; font-weight: 800;
+}
+.q-tag { font-size: .62rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.q p:last-child { margin-bottom: 0; }
+.score {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  margin: 14px 0;
+}
+.score span {
+  padding: 5px 10px; border-radius: 8px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  font-size: .76rem; color: var(--muted);
+}
+
+/* traps */
+.trap { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.trap-head { padding: 9px 13px; background: var(--red-bg); color: var(--red); font-size: .78rem; font-weight: 800; letter-spacing: .03em; }
+.trap-body { padding: 12px 13px; font-size: .82rem; }
+.trap-body p { margin: 0 0 7px; }
+.trap-body p:last-child { margin-bottom: 0; }
+.wrong { color: var(--red); font-weight: 700; }
+.right { color: var(--green); font-weight: 700; }
+
+/* checklist */
+.checklist { list-style: none; padding-left: 0; }
+.checklist li { position: relative; padding-left: 26px; margin: 7px 0; }
+.checklist li::before {
+  content: "✓";
+  position: absolute; left: 0; top: 0;
+  width: 18px; height: 18px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--green-bg); color: var(--green);
+  font-size: .66rem; font-weight: 900;
+  border: 1px solid var(--green-line);
+}
+
+/* steps */
+.steps { list-style: none; padding-left: 0; counter-reset: step; }
+.steps li { position: relative; padding-left: 34px; margin: 10px 0; counter-increment: step; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 23px; height: 23px;
+  display: grid; place-items: center;
+  border-radius: 7px;
+  background: var(--brand-soft); color: var(--brand);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: .72rem; font-weight: 800;
+}
+
+/* recursion stack */
+.stack { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; }
+.stack-frame {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--purple-line);
+  border-left: 4px solid var(--purple);
+  border-radius: 8px;
+  background: var(--purple-bg);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: .8rem;
+}
+.stack-frame span:last-child { color: var(--muted); font-size: .72rem; }
+
+/* footer / toast */
+.footer {
+  margin-top: 64px; padding-top: 22px;
+  border-top: 1px solid var(--line);
+  color: var(--muted); font-size: .8rem;
+}
+.footer strong { color: var(--ink); }
+.source-list { margin: 8px 0 0; padding-left: 18px; font-size: .78rem; }
+.source-list li { margin: 3px 0; }
+.toast {
+  position: fixed; left: 50%; bottom: 24px;
+  transform: translate(-50%, 16px);
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: var(--ink); color: var(--surface);
+  font-size: .8rem; font-weight: 600;
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  z-index: 1300;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.kbd {
+  display: inline-block; padding: 1px 6px;
+  border: 1px solid var(--line); border-bottom-width: 2px;
+  border-radius: 5px; background: var(--surface-2);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: .76em;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1080px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform .25s ease;
+    width: min(320px, 86vw);
+    box-shadow: 0 0 60px rgba(0, 0, 0, .25);
+  }
+  .sidebar.open { transform: none; }
+  .main { margin-left: 0; padding-top: 84px; }
+  .mobile-bar { display: flex; }
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-side { max-width: 520px; }
+}
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  .main { padding-left: 14px; padding-right: 14px; }
+  .section { margin-top: 42px; }
+  .section-num { width: 36px; height: 36px; }
+  .review { margin-left: 0; }
+  .hero h1 { font-size: 2rem; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .priority-grid { grid-template-columns: 1fr; }
+  pre { font-size: .78rem; }
+  .table-wrap { border-radius: 10px; }
+  th, td { padding: 8px 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+/* ===== PRINT ===== */
+@media print {
+  @page { margin: 14mm 12mm; }
+  body { background: #fff; color: #111; font-size: 10.5pt; }
+  body::before { display: none; }
+  #progress, .mobile-bar, .sidebar, .overlay, .toast, .review,
+  .copy-btn, .code-head .dots, .side-actions, .hero-side .mini, .tag-row { display: none !important; }
+  .main { margin: 0; padding: 0; }
+  .wrap { max-width: none; }
+  .section { margin-top: 26px; break-inside: auto; }
+  .card, .callout, .code-block, .q, .trap, .def, .priority { box-shadow: none; break-inside: avoid; }
+  .hero { padding: 0; }
+  .hero-grid { grid-template-columns: 1fr; gap: 10px; }
+  .hero-side { display: none; }
+  a { color: #111; text-decoration: none; }
+  .code-block { background: #fff; border: 1px solid #bbb; }
+  .code-head { background: #f1f1f1; color: #333; border-bottom: 1px solid #ccc; }
+  pre { color: #111; white-space: pre-wrap; }
+  .tok-com { color: #666; } .tok-str { color: #0a6b2d; } .tok-pre { color: #6b21a8; }
+  .tok-key { color: #1d4ed8; } .tok-type { color: #0f766e; } .tok-fn { color: #8a5a00; } .tok-num { color: #b45309; }
+  details.answer { display: block; border: 1px solid #ccc; }
+  details.answer > summary { display: none; }
+  .answer-body { display: block !important; border-top: 0; padding-top: 0; }
+  .output { background: #f7f7f7; }
+  table { font-size: 9pt; }
+}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="overlay" id="overlay"></div>
+<header class="mobile-bar">
+  <button class="icon-btn" id="menuBtn" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+  <span class="mobile-title">C · Guia de Prova</span>
+  <button class="icon-btn" id="themeBtnMobile" aria-label="Alternar tema">◐</button>
+</header>
+
+<aside class="sidebar" id="sidebar" aria-label="Navegação do guia">
+  <div class="brand">
+    <div class="brand-badge">C</div>
+    <div class="brand-text">
+      <strong>Guia de Prova</strong>
+      <span>Programação e Algoritmos</span>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-group-label">Comece aqui</div>
+    <a href="#mapa"><span class="num">01</span> Mapa da prova</a>
+    <div class="nav-group-label">Conteúdo</div>
+    <a href="#fundamentos"><span class="num">02</span> Fundamentos de C</a>
+    <a href="#selecao"><span class="num">03</span> Seleção</a>
+    <a href="#repeticao"><span class="num">04</span> Repetição</a>
+    <a href="#vetores"><span class="num">05</span> Vetores e matrizes</a>
+    <a href="#strings"><span class="num">06</span> Strings</a>
+    <a href="#funcoes"><span class="num">07</span> Funções <span class="p0">P0</span></a>
+    <a href="#recursividade"><span class="num">08</span> Recursividade <span class="p0">P0</span></a>
+    <div class="nav-group-label">Treino</div>
+    <a href="#pegadinhas"><span class="num">09</span> Pegadinhas</a>
+    <a href="#simulado"><span class="num">10</span> Simulado</a>
+    <a href="#cola"><span class="num">11</span> Cola final</a>
+  </nav>
+  <div class="side-footer">
+    <div class="review-progress">
+      <span>Seções revisadas</span>
+      <strong id="reviewCount">0/11</strong>
+    </div>
+    <div class="side-actions">
+      <button class="side-btn" id="themeBtn" type="button">◐ Tema</button>
+      <button class="side-btn" id="printBtn" type="button">🖨 Imprimir</button>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="wrap">
+    <section class="hero" id="topo">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Programação e Algoritmos · CIESA</div>
+          <h1>C — Guia de <em>sobrevivência</em> para a prova</h1>
+          <p class="lede">Tudo o que você precisa revisar em linguagem C, organizado por prioridade: definições, sintaxe, leitura de código, pegadinhas e um simulado com respostas comentadas. O foco está nos <strong>últimos slides: funções e recursividade</strong>.</p>
+          <div class="badges">
+            <span class="badge">📅 <strong>Prova:</strong> 03/12/2026</span>
+            <span class="badge">📚 <strong>Aulas:</strong> 01–06</span>
+            <span class="badge">🎯 <strong>21 questões</strong> no simulado</span>
+            <span class="badge">📄 Slides + apostila UFMG</span>
+          </div>
+        </div>
+        <aside class="hero-side">
+          <h2>Se o tempo for curto</h2>
+          <ol>
+            <li><strong>Funções e recursividade</strong> — caso base, passagem por referência e vetor como parâmetro.</li>
+            <li><strong>Vetores, matrizes e strings</strong> — índice, <code>'\0'</code>, <code>fgets</code>, <code>strcmp</code>.</li>
+            <li><strong>Pegadinhas de sintaxe</strong> — <code>=</code> vs <code>==</code>, <code>&amp;</code> no <code>scanf</code>, <code>break</code> no <code>switch</code>.</li>
+          </ol>
+          <div class="mini">Marque cada seção como “revisado” no topo dela. O progresso fica salvo neste navegador.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="mapa">
+      <div class="section-head">
+        <div class="section-num">01</div>
+        <div>
+          <h2>Mapa da prova</h2>
+          <p class="section-sub">O que priorizar, em que ordem estudar e o que a banca costuma cobrar.</p>
+        </div>
+        <label class="review"><input type="checkbox" data-review="mapa"> revisado</label>
+      </div>
+
+      <div class="callout star">
+        <div class="callout-title">★ Prioridade máxima</div>
+        <p>Os <strong>últimos slides</strong> tratam de <strong>funções, passagem de parâmetros, vetores/matrizes como parâmetros e recursividade</strong>. É o bloco com maior chance de valer mais pontos e concentra os erros mais comuns. Comece por ele.</p>
+      </div>
+
+      <div class="priority-grid">
+        <div class="priority p0">
+          <span class="tag">P0 · Últimos slides</span>
+          <h3>Funções + Recursividade</h3>
+          <p>Protótipo, <code>void</code>, <code>return</code>, escopo, valor vs referência, vetor como parâmetro, caso base e fatorial/Fibonacci.</p>
+        </div>
+        <div class="priority p1">
+          <span class="tag">P1 · Núcleo da 2ª NPC</span>
+          <h3>Vetores, matrizes e strings</h3>
+          <p>Índice <code>0..N-1</code>, laços aninhados, diagonal/traço, <code>'\0'</code>, <code>fgets</code>, <code>strlen</code>, <code>strcpy</code>, <code>strcmp</code>.</p>
+        </div>
+        <div class="priority p2">
+          <span class="tag">P2 · Base indispensável</span>
+          <h3>Seleção e repetição</h3>
+          <p><code>if/else</code>, ternário, <code>switch</code> com <code>break</code>, <code>for/while/do-while</code>, <code>break</code> vs <code>continue</code>, contadores e acumuladores.</p>
+        </div>
+        <div class="priority p3">
+          <span class="tag">P3 · Ganho rápido</span>
+          <h3>Fundamentos e pegadinhas</h3>
+          <p>Tipos, <code>printf/scanf</code>, operadores, divisão inteira, <code>=</code> vs <code>==</code>, <code>&amp;</code> no <code>scanf</code> e erros de sintaxe.</p>
+        </div>
+      </div>
+
+      <h3>Distribuição de prioridade neste guia</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Bloco</th><th>Prioridade</th><th>Por que cai</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Aula 06 — Funções e Recursividade</strong></td><td><span class="pill p0">Máxima</span></td><td>Últimos slides; base da 2ª NPC; muitos erros de passagem de parâmetro e recursão.</td></tr>
+            <tr><td>Aula 04 — Vetores e Matrizes</td><td><span class="pill p1">Alta</span></td><td>Conecta diretamente com funções, laços aninhados e programas modulares.</td></tr>
+            <tr><td>Aula 05 — Strings</td><td><span class="pill p1">Alta</span></td><td><code>'\0'</code>, <code>fgets</code>, <code>strcmp</code> e <code>strlen</code> aparecem em leitura de código.</td></tr>
+            <tr><td>Aula 03 — Repetição</td><td><span class="pill p2">Média</span></td><td>Traces, <code>break/continue</code>, contadores, acumuladores e laços aninhados.</td></tr>
+            <tr><td>Aula 02 — Seleção</td><td><span class="pill p2">Média</span></td><td><code>if/else</code>, operadores lógicos, ternário e <code>switch</code>.</td></tr>
+            <tr><td>Aula 01 — Fundamentos</td><td><span class="pill p3">Revisão</span></td><td>Tipos, <code>printf/scanf</code>, operadores e pegadinhas de sintaxe.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tiny muted">A tabela é uma estimativa de estudo, não uma nota oficial da disciplina. O conteúdo completo das seis aulas está coberto.</p>
+
+      <h3>Roteiro de revisão</h3>
+      <div class="grid-3">
+        <div class="card">
+          <span class="pill p0">2 horas antes</span>
+          <h4>Funções + recursividade</h4>
+          <p class="small">Leia as seções 07 e 08. Resolva o trace do <code>fat(4)</code> e do <code>fib(5)</code>. Refaça o <code>swap</code> com ponteiros e a média com vetor como parâmetro.</p>
+        </div>
+        <div class="card">
+          <span class="pill p1">1 hora antes</span>
+          <h4>Vetores, matrizes e strings</h4>
+          <p class="small">Revise índice <code>N-1</code>, diagonal/traço, <code>'\0'</code>, <code>fgets</code> + remoção do <code>\n</code>, <code>strcmp</code> e os erros de <code>scanf("%s")</code>.</p>
+        </div>
+        <div class="card">
+          <span class="pill p3">30 minutos antes</span>
+          <h4>Pegadinhas + cola final</h4>
+          <p class="small">Passe os olhos na seção 09 e na cola da seção 11. Se errar uma pegadinha, volte ao exemplo correspondente.</p>
+        </div>
+      </div>
+
+      <h3>O que a banca costuma pedir</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h4 class="mt-0">Questões de leitura</h4>
+          <ul class="small mb-0">
+            <li>“Qual é a saída deste trecho?”</li>
+            <li>“O que a variável <code>x</code> vale ao final?”</li>
+            <li>“Explique o que este bloco faz.”</li>
+            <li>“Aponte o erro e corrija.”</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 class="mt-0">Questões de escrita</h4>
+          <ul class="small mb-0">
+            <li>Função que recebe vetor e retorna média/soma/maior.</li>
+            <li>Função com passagem por referência (<code>swap</code>, zerar).</li>
+            <li>Função recursiva (fatorial, soma, potência, contagem).</li>
+            <li>Programa modular com <code>preencher</code>, <code>exibir</code> e <code>calcular</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Legenda das cores</h3>
+      <div class="grid-2">
+        <div class="callout danger mb-0"><div class="callout-title">● Cai na prova</div><p class="small mb-0">Pegadinha ou erro clássico que derruba nota.</p></div>
+        <div class="callout warn mb-0"><div class="callout-title">● Atenção</div><p class="small mb-0">Detalhe fácil de esquecer ou confundir.</p></div>
+        <div class="callout tip mb-0"><div class="callout-title">● Boa prática</div><p class="small mb-0">Definição-chave, convenção ou dica de código limpo.</p></div>
+        <div class="callout info mb-0"><div class="callout-title">● Conceito</div><p class="small mb-0">Explicação teórica que fundamenta a questão.</p></div>
+        <div class="callout star mb-0"><div class="callout-title">★ Últimos slides</div><p class="small mb-0">Prioridade máxima: funções e recursividade.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="fundamentos">
+      <div class="section-head">
+        <div class="section-num">02</div>
+        <div>
+          <h2>Fundamentos de C</h2>
+          <p class="section-sub">Estrutura do programa, tipos, entrada/saída, operadores e conversões.</p>
+        </div>
+        <label class="review"><input type="checkbox" data-review="fundamentos"> revisado</label>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">● Em 30 segundos</div>
+        <p>Todo programa C começa pela função <code>main</code>, usa <code>#include</code> para trazer protótipos de bibliotecas, termina instruções com <code>;</code> e diferencia maiúsculas de minúsculas. <code>printf</code> escreve; <code>scanf</code> lê — e quase sempre precisa de <code>&amp;</code>.</p>
+      </div>
+
+      <h3>Conceitos que podem ser cobrados como definição</h3>
+      <div class="def-grid">
+        <div class="def"><strong>Algoritmo</strong><p>Sequência lógica, finita e não ambígua de instruções que leva à solução de um problema.</p></div>
+        <div class="def"><strong>Instrução</strong><p>Ação elementar a ser executada pelo programa.</p></div>
+        <div class="def"><strong>Programa</strong><p>Implementação de um algoritmo em uma linguagem de programação.</p></div>
+        <div class="def"><strong>Lógica de programação</strong><p>Técnica de encadear instruções logicamente para desenvolver programas.</p></div>
+        <div class="def"><strong>IDE</strong><p>Ambiente Integrado de Desenvolvimento: reúne editor, compilador, depurador e outras ferramentas.</p></div>
+      </div>
+      <div class="callout tip">
+        <div class="callout-title">● Características de um algoritmo</div>
+        <ul class="small mb-0">
+          <li><strong>Sequência lógica:</strong> as instruções seguem uma ordem correta.</li>
+          <li><strong>Não ambígua:</strong> não dá margem a dupla interpretação.</li>
+          <li><strong>Solução do problema:</strong> resolve exatamente o problema identificado.</li>
+          <li><strong>Tempo finito:</strong> não possui iterações infinitas.</li>
+          <li>Um mesmo problema pode ter <strong>vários algoritmos</strong> válidos.</li>
+        </ul>
+      </div>
+
+      <h3>Anatomia do primeiro programa</h3>
+      <script type="text/plain" class="code-src" data-title="hello.c">
+#include <stdio.h>
+
+int main(void) {
+    printf("Olá, mundo!\n");
+    return 0;
+}
+</script>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Elemento</th><th>O que faz</th><th>Observação de prova</th></tr></thead>
+          <tbody>
+            <tr><td><code>#include &lt;stdio.h&gt;</code></td><td>Diretiva de pré-processamento que inclui o cabeçalho com protótipos de <code>printf</code> e <code>scanf</code>.</td><td><strong>Não</strong> termina com <code>;</code>. <code>.h</code> = header file.</td></tr>
+            <tr><td><code>int main(void)</code></td><td>Função principal; ponto de entrada do programa.</td><td><code>int</code> = retorna inteiro; <code>void</code> = sem parâmetros.</td></tr>
+            <tr><td><code>{ ... }</code></td><td>Delimita o bloco de instruções da função.</td><td>Toda função precisa de chaves.</td></tr>
+            <tr><td><code>;</code></td><td>Termina uma instrução.</td><td>Esquecer o <code>;</code> é erro de compilação.</td></tr>
+            <tr><td><code>return 0;</code></td><td>Encerra a <code>main</code> indicando término normal.</td><td>Diferente de zero = término anormal, por convenção.</td></tr>
+            <tr><td><code>printf</code></td><td>Função de saída formatada.</td><td>String entre <strong>aspas duplas</strong>; aspas simples são para <code>char</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <div class="callout-title">● C é case-sensitive</div>
+        <p class="mb-0"><code>main</code>, <code>Main</code> e <code>MAIN</code> são identificadores diferentes. O mesmo vale para nomes de variáveis e funções.</p>
+      </div>
+
+      <h3>Tipos de dados</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tipo</th><th>Uso</th><th>Exemplo</th><th>printf</th><th>scanf</th></tr></thead>
+          <tbody>
+            <tr><td><code>char</code></td><td>Um caractere / código ASCII (inteiro de 1 byte).</td><td><code>'A'</code></td><td><code>%c</code></td><td><code>%c</code></td></tr>
+            <tr><td><code>int</code></td><td>Número inteiro.</td><td><code>42</code></td><td><code>%d</code></td><td><code>%d</code></td></tr>
+            <tr><td><code>float</code></td><td>Real de precisão simples (4 bytes).</td><td><code>3.14f</code></td><td><code>%f</code></td><td><code>%f</code></td></tr>
+            <tr><td><code>double</code></td><td>Real de precisão dupla (8 bytes).</td><td><code>3.14159</code></td><td><code>%f</code></td><td><code>%lf</code></td></tr>
+            <tr><td><code>void</code></td><td>Sem tipo: função que não retorna nada ou sem parâmetros.</td><td><code>void f(void)</code></td><td>—</td><td>—</td></tr>
+            <tr><td><code>_Bool</code></td><td>Verdadeiro/falso (C99); 0 = falso, 1 = verdadeiro.</td><td><code>1</code></td><td><code>%d</code></td><td><code>%d</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout danger">
+        <div class="callout-title">● Pegadinha de prova</div>
+        <p class="mb-0">No <code>printf</code>, <code>%f</code> serve para <code>float</code> <strong>e</strong> <code>double</code> (o <code>float</code> é promovido). No <code>scanf</code>, <code>%f</code> é para <code>float</code> e <code>%lf</code> é para <code>double</code>. Trocar isso gera lixo na leitura.</p>
+      </div>
+
+      <h3>Modificadores e tamanhos típicos</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tipo</th><th>Bytes (típico)</th><th>Intervalo aproximado</th></tr></thead>
+          <tbody>
+            <tr><td><code>char</code></td><td>1</td><td>-128 a 127</td></tr>
+            <tr><td><code>unsigned char</code></td><td>1</td><td>0 a 255</td></tr>
+            <tr><td><code>short int</code></td><td>2</td><td>-32.768 a 32.767</td></tr>
+            <tr><td><code>int</code></td><td>4 (32 bits)</td><td>-2.147.483.648 a 2.147.483.647</td></tr>
+            <tr><td><code>unsigned int</code></td><td>4</td><td>0 a 4.294.967.295</td></tr>
+            <tr><td><code>long int</code></td><td>4 (Windows/32 bits)</td><td>-2.147.483.648 a 2.147.483.647</td></tr>
+            <tr><td><code>float</code></td><td>4</td><td>≈ 3,4 × 10<sup>-38</sup> a 3,4 × 10<sup>38</sup></td></tr>
+            <tr><td><code>double</code></td><td>8</td><td>≈ 1,7 × 10<sup>-308</sup> a 1,7 × 10<sup>308</sup></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">O tamanho de <code>int</code> e <code>long</code> depende da arquitetura. Em prova, use os valores da tabela do professor; em código real, <code>sizeof</code> é a fonte da verdade.</p>
+
+      <h3>Declaração, constantes e comentários</h3>
+      <script type="text/plain" class="code-src" data-title="constantes.c">
+#include <stdio.h>
+
+#define IDADE 34              // macro: substituição textual, sem ';'
+const float FSALARIO = 5000.0; // constante: tem tipo e ';'
+
+int main(void) {
+    // comentário de uma linha
+    /* comentário
+       de várias linhas */
+    printf("Idade: %d\n", IDADE);
+    printf("Salário: %.2f\n", FSALARIO);
+    return 0;
+}
+</script>
+      <div class="callout tip">
+        <div class="callout-title">● Convenções</div>
+        <p class="mb-0">Constantes e macros em <strong>MAIÚSCULAS</strong>; variáveis em <strong>minúsculas</strong>. <code>#define</code> não leva <code>;</code> e é substituído pelo pré-processador antes da compilação.</p>
+      </div>
+
+      <h3>Operadores aritméticos e precedência</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Prioridade</th><th>Operadores</th><th>Observação</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><code>()</code></td><td>Parênteses forçam a ordem.</td></tr>
+            <tr><td>2</td><td><code>++ -- + - ! (cast)</code></td><td>Unários.</td></tr>
+            <tr><td>3</td><td><code>* / %</code></td><td>Multiplicação, divisão e resto.</td></tr>
+            <tr><td>4</td><td><code>+ -</code></td><td>Soma e subtração.</td></tr>
+            <tr><td>5</td><td><code>&lt; &gt; &lt;= &gt;=</code></td><td>Relacionais.</td></tr>
+            <tr><td>6</td><td><code>== !=</code></td><td>Igualdade e diferença.</td></tr>
+            <tr><td>7</td><td><code>&amp;&amp;</code></td><td>AND lógico.</td></tr>
+            <tr><td>8</td><td><code>||</code></td><td>OR lógico.</td></tr>
+            <tr><td>9</td><td><code>?:</code></td><td>Ternário.</td></tr>
+            <tr><td>10</td><td><code>= += -= *= /= %=</code></td><td>Atribuições.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout danger">
+        <div class="callout-title">● Divisão inteira e resto</div>
+        <p><code>5 / 2</code> vale <strong>2</strong>, não 2,5. Para obter real, pelo menos um operando deve ser real: <code>5 / 2.0</code> ou <code>(float) 5 / 2</code>.</p>
+        <p class="mb-0">O operador <code>%</code> só aceita <strong>inteiros</strong>. <code>5.5 % 2</code> é erro de compilação.</p>
+      </div>
+
+      <h3>printf e scanf</h3>
+      <script type="text/plain" class="code-src" data-title="entrada_saida.c">
+#include <stdio.h>
+
+int main(void) {
+    int idade;
+    float altura;
+
+    printf("Idade: ");
+    scanf("%d", &idade);       // & = endereço da variável
+
+    printf("Altura: ");
+    scanf("%f", &altura);
+
+    printf("Idade = %d | Altura = %.2f\n", idade, altura);
+    return 0;
+}
+</script>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Especificador</th><th>Lê / imprime</th><th>Exemplo</th></tr></thead>
+          <tbody>
+            <tr><td><code>%d</code></td><td>Inteiro decimal</td><td><code>printf("%d", 42)</code></td></tr>
+            <tr><td><code>%f</code></td><td>Real (printf: float/double; scanf: float)</td><td><code>printf("%.2f", 3.14)</code></td></tr>
+            <tr><td><code>%lf</code></td><td>Real double na leitura</td><td><code>scanf("%lf", &x)</code></td></tr>
+            <tr><td><code>%c</code></td><td>Um caractere</td><td><code>printf("%c", 'A')</code></td></tr>
+            <tr><td><code>%s</code></td><td>String (sem <code>&amp;</code> no scanf)</td><td><code>scanf("%s", nome)</code></td></tr>
+            <tr><td><code>%x</code> / <code>%o</code></td><td>Hexadecimal / octal</td><td><code>printf("%x", 255)</code></td></tr>
+            <tr><td><code>%%</code></td><td>Imprime o próprio <code>%</code></td><td><code>printf("100%%")</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small"><strong>Largura e precisão:</strong> <code>%5d</code> alinha em 5 colunas; <code>%-5d</code> alinha à esquerda; <code>%05d</code> completa com zeros; <code>%.2f</code> mostra 2 casas decimais; <code>%8.2f</code> combina largura 8 e 2 casas.</p>
+      <script type="text/plain" class="code-src" data-title="largura_precisao.c">
+printf("|%5d|\n", 42);
+printf("|%-5d|\n", 42);
+printf("|%05d|\n", 42);
+printf("|%.2f|\n", 3.14159);
+printf("|%8.2f|\n", 3.14159);
+</script>
+      <div class="output">|   42|
+|42   |
+|00042|
+|3.14|
+|    3.14|</div>
+
+      <h3>Leia o código: qual é a saída?</h3>
+      <div class="q">
+        <div class="q-head"><span class="q-num">1</span><span class="q-tag">divisão e cast</span></div>
+        <script type="text/plain" class="code-src" data-title="divisao.c">
+int a = 5, b = 2;
+printf("%d\n", a / b);
+printf("%.1f\n", (float) a / b);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong></p>
+          <div class="output">2
+2.5</div>
+          <p><code>a / b</code> é divisão inteira porque os dois operandos são <code>int</code>. O cast <code>(float) a</code> transforma <code>a</code> em real antes da divisão, produzindo 2,5.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">2</span><span class="q-tag">char e ASCII</span></div>
+        <script type="text/plain" class="code-src" data-title="ascii.c">
+char c = 'A';
+printf("%c %d\n", c, c);
+printf("%c\n", c + 1);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong></p>
+          <div class="output">A 65
+B</div>
+          <p><code>char</code> guarda o código ASCII. <code>'A'</code> vale 65. Ao somar 1, obtém-se 66, que corresponde a <code>'B'</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">3</span><span class="q-tag">conversão implícita</span></div>
+        <script type="text/plain" class="code-src" data-title="conversao.c">
+int x = 8.999;
+printf("%d\n", x);
+printf("%.2f\n", (float) 7 / 2);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong></p>
+          <div class="output">8
+3.50</div>
+          <p>A conversão para <code>int</code> <strong>trunca</strong> (descarta a parte decimal), não arredonda. Já <code>(float) 7 / 2</code> força a divisão real.</p>
+        </div></details>
+      </div>
+
+      <div class="callout danger">
+        <div class="callout-title">● Erros que mais aparecem</div>
+        <ul class="small mb-0">
+          <li><code>scanf("%d", x)</code> — falta o <code>&amp;</code>; o programa pode travar.</li>
+          <li><code>printf("%d", 3.5)</code> — especificador incompatível; resultado indefinido.</li>
+          <li><code>if (x = 5)</code> — atribuição em vez de comparação; sempre verdadeiro.</li>
+          <li><code>int x = 5 / 2;</code> — guarda 2, não 2,5.</li>
+          <li><code>char c = "A";</code> — aspas duplas criam string; para um caractere use <code>'A'</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="selecao">
+      <div class="section-head">
+        <div class="section-num">03</div>
+        <div>
+          <h2>Estruturas de seleção</h2>
+          <p class="section-sub"><code>if</code>, <code>else</code>, operadores lógicos, ternário e <code>switch-case</code>.</p>
+        </div>
+        <label class="review"><input type="checkbox" data-review="selecao"> revisado</label>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">● Em 30 segundos</div>
+        <p>Seleção escolhe <strong>um</strong> caminho. <code>if</code> testa uma condição; <code>else</code> cobre o contrário; <code>else if</code> encadeia casos; <code>switch</code> compara uma variável inteira ou <code>char</code> com valores constantes. Em C, <strong>0 é falso</strong> e <strong>qualquer valor diferente de 0 é verdadeiro</strong>.</p>
+      </div>
+
+      <h3>if, else e else if</h3>
+      <script type="text/plain" class="code-src" data-title="selecao.c">
+#include <stdio.h>
+
+int main(void) {
+    float media;
+    printf("Média: ");
+    scanf("%f", &media);
+
+    if (media >= 7.0) {
+        printf("Aprovado\n");
+    } else if (media >= 5.0) {
+        printf("Recuperação\n");
+    } else {
+        printf("Reprovado\n");
+    }
+    return 0;
+}
+</script>
+      <div class="callout tip">
+        <div class="callout-title">● Boa prática</div>
+        <p class="mb-0">Se o bloco tem uma única instrução, as chaves são opcionais. Mesmo assim, use chaves: evita o erro clássico do <code>else</code> “grudado” no <code>if</code> errado.</p>
+      </div>
+
+      <h3>Operadores lógicos</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Operador</th><th>Nome</th><th>Exemplo</th><th>Resultado</th></tr></thead>
+          <tbody>
+            <tr><td><code>&amp;&amp;</code></td><td>AND (E)</td><td><code>(a &gt; 0) &amp;&amp; (b &gt; 0)</code></td><td>Verdadeiro só se <strong>os dois</strong> forem verdadeiros.</td></tr>
+            <tr><td><code>||</code></td><td>OR (OU)</td><td><code>(a &gt; 0) || (b &gt; 0)</code></td><td>Verdadeiro se <strong>pelo menos um</strong> for verdadeiro.</td></tr>
+            <tr><td><code>!</code></td><td>NOT (NÃO)</td><td><code>!(a == b)</code></td><td>Inverte: verdadeiro vira falso e vice-versa.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <div class="callout-title">● Curto-circuito</div>
+        <p class="mb-0">Em <code>(b != 0) &amp;&amp; (a / b &gt; 2)</code>, se <code>b == 0</code>, a segunda parte <strong>nem é avaliada</strong>. Isso evita divisão por zero. Em <code>||</code>, se a primeira condição já é verdadeira, a segunda é ignorada.</p>
+      </div>
+
+      <h3>Operador ternário</h3>
+      <script type="text/plain" class="code-src" data-title="ternario.c">
+printf("%s\n", (media >= 7.0) ? "Aprovado" : "Reprovado");
+</script>
+      <p class="small">Forma geral: <code>condição ? valor_se_verdadeiro : valor_se_falso</code>. Use com moderação; para muitos casos, <code>if/else</code> é mais legível.</p>
+
+      <h3>switch-case</h3>
+      <script type="text/plain" class="code-src" data-title="switch.c">
+#include <stdio.h>
+
+int main(void) {
+    int dia;
+    printf("Dia (1 a 7): ");
+    scanf("%d", &dia);
+
+    switch (dia) {
+        case 1:
+            printf("Domingo\n");
+            break;
+        case 2:
+            printf("Segunda\n");
+            break;
+        case 3:
+            printf("Terça\n");
+            break;
+        default:
+            printf("Valor inválido\n");
+    }
+    return 0;
+}
+</script>
+      <div class="grid-2">
+        <div class="callout tip mb-0">
+          <div class="callout-title">● Regras do switch</div>
+          <ul class="small mb-0">
+            <li>A variável testada deve ser <strong>inteira</strong> (<code>int</code>, <code>char</code>); não vale <code>float</code> nem string.</li>
+            <li>Os <code>case</code> devem ser valores <strong>constantes</strong> e únicos.</li>
+            <li><code>break</code> encerra o <code>switch</code>; sem ele, executa os casos seguintes (<em>fall-through</em>).</li>
+            <li><code>default</code> é opcional e cobre o que não casou.</li>
+          </ul>
+        </div>
+        <div class="callout danger mb-0">
+          <div class="callout-title">● Pegadinha do break</div>
+          <p class="small mb-0">Se <code>case 2</code> não tiver <code>break</code>, o programa continua executando <code>case 3</code>, <code>case 4</code>... até encontrar um <code>break</code> ou o fim do bloco. Isso é <strong>fall-through</strong>, não um erro de sintaxe.</p>
+        </div>
+      </div>
+
+      <h3>Leia o código: qual é a saída?</h3>
+      <div class="q">
+        <div class="q-head"><span class="q-num">1</span><span class="q-tag">switch sem break</span></div>
+        <script type="text/plain" class="code-src" data-title="fallthrough.c">
+int x = 2;
+switch (x) {
+    case 1: printf("A");
+    case 2: printf("B");
+    case 3: printf("C"); break;
+    default: printf("D");
+}
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong> <code>BC</code></p>
+          <p><code>x</code> vale 2, então entra no <code>case 2</code> e imprime <code>B</code>. Como não há <code>break</code>, “cai” no <code>case 3</code> e imprime <code>C</code>; aí o <code>break</code> encerra. O <code>default</code> não é executado.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">2</span><span class="q-tag">ternário + lógica</span></div>
+        <script type="text/plain" class="code-src" data-title="logica.c">
+int idade = 20;
+int temCNH = 0;
+printf("%s\n", (idade >= 18 && !temCNH) ? "Pode tirar CNH" : "Não pode");
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong> <code>Pode tirar CNH</code></p>
+          <p><code>idade &gt;= 18</code> é verdadeiro e <code>!temCNH</code> também (0 negado vira 1). O <code>&amp;&amp;</code> resulta verdadeiro, então o ternário escolhe a primeira string.</p>
+        </div></details>
+      </div>
+
+      <div class="callout danger">
+        <div class="callout-title">● Erros que mais aparecem</div>
+        <ul class="small mb-0">
+          <li><code>if (x = 5)</code> — atribui 5 e testa; o correto é <code>if (x == 5)</code>.</li>
+          <li><code>if (a &gt; b);</code> — o <code>;</code> encerra o <code>if</code>; o bloco seguinte executa sempre.</li>
+          <li><code>switch (media)</code> com <code>float</code> — não permitido.</li>
+          <li><code>case 1.5:</code> — <code>case</code> exige constante inteira ou caractere.</li>
+          <li>Esquecer <code>break</code> e achar que só um caso será executado.</li>
+          <li><code>else</code> sem <code>if</code> correspondente ou “dangling else”.</li>
+        </ul>
+      </div>
+
+      <h3>Funções úteis de math.h</h3>
+      <div class="table-wrap">
+        <table class="mini-table">
+          <thead><tr><th>Função</th><th>O que faz</th><th>Exemplo</th></tr></thead>
+          <tbody>
+            <tr><td><code>sqrt(x)</code></td><td>Raiz quadrada</td><td><code>sqrt(25) → 5.0</code></td></tr>
+            <tr><td><code>pow(x, y)</code></td><td>x elevado a y</td><td><code>pow(2, 3) → 8.0</code></td></tr>
+            <tr><td><code>fabs(x)</code></td><td>Valor absoluto (real)</td><td><code>fabs(-3.5) → 3.5</code></td></tr>
+            <tr><td><code>ceil(x)</code> / <code>floor(x)</code></td><td>Teto / chão</td><td><code>ceil(2.1) → 3.0</code></td></tr>
+            <tr><td><code>fmod(x, y)</code></td><td>Resto para reais</td><td><code>fmod(5.5, 2) → 1.5</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tiny muted">Inclua <code>#include &lt;math.h&gt;</code>. Em alguns ambientes Linux, compile com <code>-lm</code>.</p>
+    </section>
+
+    <section class="section" id="repeticao">
+      <div class="section-head">
+        <div class="section-num">04</div>
+        <div>
+          <h2>Estruturas de repetição</h2>
+          <p class="section-sub"><code>for</code>, <code>while</code>, <code>do-while</code>, contadores, acumuladores e controle de fluxo.</p>
+        </div>
+        <label class="review"><input type="checkbox" data-review="repeticao"> revisado</label>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">● Em 30 segundos</div>
+        <p><code>for</code> é ideal quando o número de repetições é conhecido. <code>while</code> testa <strong>antes</strong> e pode executar zero vezes. <code>do-while</code> testa <strong>depois</strong> e executa pelo menos uma vez. <code>break</code> sai do laço; <code>continue</code> pula para a próxima iteração.</p>
+      </div>
+
+      <h3>for: anatomia e ordem de execução</h3>
+      <script type="text/plain" class="code-src" data-title="for.c">
+int i, soma = 0;
+for (i = 1; i <= 10; i++) {
+    soma += i;
+}
+printf("Soma = %d\n", soma);   // 55
+</script>
+      <ol class="steps">
+        <li><strong>Inicialização</strong> (<code>i = 1</code>): executada <strong>uma vez</strong>, na entrada.</li>
+        <li><strong>Condição</strong> (<code>i &lt;= 10</code>): testada antes de cada iteração. Falsa → sai do laço.</li>
+        <li><strong>Corpo</strong> (<code>soma += i</code>): executado se a condição for verdadeira.</li>
+        <li><strong>Incremento</strong> (<code>i++</code>): executado ao final da iteração; volta ao passo 2.</li>
+      </ol>
+      <div class="callout warn">
+        <div class="callout-title">● for(;;) é laço infinito</div>
+        <p class="mb-0">As três partes podem ser omitidas. <code>for (;;) { ... }</code> repete indefinidamente; use <code>break</code> para sair.</p>
+      </div>
+
+      <h3>while e do-while</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Estrutura</th><th>Testa</th><th>Mínimo de execuções</th><th>Quando usar</th></tr></thead>
+          <tbody>
+            <tr><td><code>for</code></td><td>Antes</td><td>0</td><td>Número de repetições conhecido.</td></tr>
+            <tr><td><code>while</code></td><td>Antes</td><td>0</td><td>Condição dinâmica; pode nem entrar.</td></tr>
+            <tr><td><code>do-while</code></td><td>Depois</td><td>1</td><td>Precisa executar ao menos uma vez (menus).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <script type="text/plain" class="code-src" data-title="while_do.c">
+int i = 5;
+while (i > 0) {
+    printf("%d ", i);
+    i--;
+}
+// Saída: 5 4 3 2 1
+
+int opcao;
+do {
+    printf("1 - Jogar\n2 - Sair\nOpção: ");
+    scanf("%d", &opcao);
+} while (opcao != 2);
+</script>
+      <div class="callout danger">
+        <div class="callout-title">● Pegadinha do do-while</div>
+        <p class="mb-0">O <code>while</code> do <code>do-while</code> termina com <strong>ponto e vírgula</strong>: <code>} while (condição);</code>. Esquecer o <code>;</code> é erro de compilação.</p>
+      </div>
+
+      <h3>break e continue</h3>
+      <script type="text/plain" class="code-src" data-title="break_continue.c">
+// break: encerra o laço imediatamente
+for (i = 1; i <= 10; i++) {
+    if (i == 5) break;
+    printf("%d ", i);
+}
+// Saída: 1 2 3 4
+
+// continue: pula o resto desta iteração e vai para a próxima
+for (i = 1; i <= 10; i++) {
+    if (i % 2 == 0) continue;
+    printf("%d ", i);
+}
+// Saída: 1 3 5 7 9
+</script>
+      <div class="grid-2">
+        <div class="callout danger mb-0"><div class="callout-title">● break</div><p class="small mb-0">Sai do laço <strong>mais interno</strong> (ou do <code>switch</code>). Em laços aninhados, não sai de todos: apenas do que contém o <code>break</code>.</p></div>
+        <div class="callout warn mb-0"><div class="callout-title">● continue</div><p class="small mb-0">Pula para a próxima iteração. No <code>for</code>, o incremento ainda acontece. No <code>while</code>, cuidado: se o incremento estiver depois do <code>continue</code>, pode dar laço infinito.</p></div>
+      </div>
+
+      <h3>Contadores, acumuladores e trace</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h4 class="mt-0">Contador</h4>
+          <p class="small mb-0"><code>cont++;</code> ou <code>cont += 1;</code> — conta quantas vezes algo ocorreu. Inicie em <strong>0</strong>.</p>
+        </div>
+        <div class="card">
+          <h4 class="mt-0">Acumulador</h4>
+          <p class="small mb-0"><code>soma += valor;</code> — soma valores. Inicie em <strong>0</strong> (ou 1, se for produto).</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="mini-table">
+          <thead><tr><th>i</th><th>i &lt;= 5?</th><th>soma após o corpo</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>V</td><td>1</td></tr>
+            <tr><td>2</td><td>V</td><td>3</td></tr>
+            <tr><td>3</td><td>V</td><td>6</td></tr>
+            <tr><td>4</td><td>V</td><td>10</td></tr>
+            <tr><td>5</td><td>V</td><td>15</td></tr>
+            <tr><td>6</td><td>F</td><td>15 (sai)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Laços aninhados</h3>
+      <script type="text/plain" class="code-src" data-title="aninhados.c">
+int i, j;
+for (i = 1; i <= 3; i++) {
+    for (j = 1; j <= 2; j++) {
+        printf("(%d,%d) ", i, j);
+    }
+    printf("\n");
+}
+// (1,1) (1,2)
+// (2,1) (2,2)
+// (3,1) (3,2)
+</script>
+      <p class="small">O laço interno executa <strong>completo</strong> para cada iteração do externo: 3 × 2 = 6 impressões. É a base para percorrer matrizes.</p>
+
+      <h3>Fatorial e Fibonacci sem recursão</h3>
+      <div class="grid-2">
+        <div>
+          <script type="text/plain" class="code-src" data-title="fatorial_iterativo.c">
+int i, n, fat = 1;
+scanf("%d", &n);
+for (i = 2; i <= n; i++) {
+    fat *= i;
+}
+printf("%d! = %d\n", n, fat);
+</script>
+        </div>
+        <div>
+          <script type="text/plain" class="code-src" data-title="fibonacci_iterativo.c">
+int a = 0, b = 1, i, t;
+for (i = 0; i < 10; i++) {
+    printf("%d ", a);
+    t = a + b;
+    a = b;
+    b = t;
+}
+// 0 1 1 2 3 5 8 13 21 34
+</script>
+        </div>
+      </div>
+
+      <h3>Leia o código: qual é a saída?</h3>
+      <div class="q">
+        <div class="q-head"><span class="q-num">1</span><span class="q-tag">pós-incremento</span></div>
+        <script type="text/plain" class="code-src" data-title="incremento.c">
+int i = 5;
+printf("%d\n", i++);
+printf("%d\n", ++i);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong></p>
+          <div class="output">5
+7</div>
+          <p><code>i++</code> usa o valor atual (5) e depois incrementa para 6. <code>++i</code> incrementa primeiro (para 7) e usa o novo valor.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">2</span><span class="q-tag">continue</span></div>
+        <script type="text/plain" class="code-src" data-title="continue.c">
+int i, s = 0;
+for (i = 1; i <= 5; i++) {
+    if (i == 3) continue;
+    s += i;
+}
+printf("%d\n", s);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong> <code>12</code></p>
+          <p>Soma 1 + 2 + 4 + 5 = 12. O <code>continue</code> pula o 3, mas o laço continua.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">3</span><span class="q-tag">do-while executa uma vez</span></div>
+        <script type="text/plain" class="code-src" data-title="do_uma_vez.c">
+int i = 10;
+do {
+    printf("%d ", i);
+    i++;
+} while (i < 5);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong> <code>10</code></p>
+          <p>O corpo executa antes do teste. Como <code>10 &lt; 5</code> é falso, o laço encerra após a primeira execução.</p>
+        </div></details>
+      </div>
+
+      <div class="callout danger">
+        <div class="callout-title">● Erros que mais aparecem</div>
+        <ul class="small mb-0">
+          <li><code>for (i = 0; i &lt;= 10; i++)</code> percorre <strong>11</strong> valores, não 10.</li>
+          <li><code>while (i &lt; 10);</code> — o <code>;</code> cria laço infinito sem corpo.</li>
+          <li>Esquecer o incremento dentro do <code>while</code>.</li>
+          <li><code>for (i = 0; i &lt; n; i++);</code> — o <code>;</code> após o <code>for</code> faz o corpo ficar vazio.</li>
+          <li><code>break</code> dentro de laço aninhado sai apenas do laço interno.</li>
+          <li>Usar <code>continue</code> antes do incremento em <code>while</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="vetores">
+      <div class="section-head">
+        <div class="section-num">05</div>
+        <div>
+          <h2>Vetores e matrizes</h2>
+          <p class="section-sub">Armazenamento homogêneo, índices, laços aninhados, diagonais e números aleatórios.</p>
+        </div>
+        <label class="review"><input type="checkbox" data-review="vetores"> revisado</label>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">● Em 30 segundos</div>
+        <p>Vetor é uma sequência de elementos <strong>do mesmo tipo</strong>, acessados por índice. O primeiro índice é <strong>0</strong> e o último é <strong>N-1</strong>. Matriz é um vetor de vetores: <code>mat[linha][coluna]</code>. C <strong>não verifica limites</strong> — acessar fora do intervalo é comportamento indefinido.</p>
+      </div>
+
+      <h3>Declaração e inicialização</h3>
+      <script type="text/plain" class="code-src" data-title="vetores.c">
+int vet[5];                          // 5 inteiros, valores indefinidos
+int v1[5] = {17, 42, 9, 33, 12};    // todos inicializados
+int v2[5] = {1, 2};                 // {1, 2, 0, 0, 0}
+int v3[] = {1, 2, 3, 4, 5};         // tamanho inferido: 5
+int v4[5] = {0};                    // todos zero
+</script>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Notação</th><th>Significado</th></tr></thead>
+          <tbody>
+            <tr><td><code>int vet[5];</code></td><td>Declara 5 posições: <code>vet[0]</code> a <code>vet[4]</code>.</td></tr>
+            <tr><td><code>vet[0] = 3;</code></td><td>Atribui à primeira posição.</td></tr>
+            <tr><td><code>int x = vet[2];</code></td><td>Lê a terceira posição.</td></tr>
+            <tr><td><code>vet[5]</code></td><td><strong>Inválido</strong> para um vetor de 5 posições: o último índice é 4.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout danger">
+        <div class="callout-title">● O compilador não impede o estouro</div>
+        <p class="mb-0">Acessar <code>vet[5]</code> em um vetor de 5 posições pode compilar e executar, mas lê/escreve memória que não pertence ao vetor. O resultado é imprevisível.</p>
+      </div>
+
+      <h3>Percorrendo um vetor</h3>
+      <script type="text/plain" class="code-src" data-title="percorrer.c">
+int v[5] = {17, 42, 9, 33, 12};
+int i, soma = 0;
+
+for (i = 0; i < 5; i++) {
+    soma += v[i];
+}
+printf("Soma = %d\n", soma);   // 113
+
+int maior = v[0];
+for (i = 1; i < 5; i++) {
+    if (v[i] > maior) {
+        maior = v[i];
+    }
+}
+printf("Maior = %d\n", maior); // 42
+</script>
+      <div class="grid-2">
+        <div class="card">
+          <h4 class="mt-0">Padrão de busca</h4>
+          <script type="text/plain" class="code-src" data-title="busca.c">
+int alvo, achou = -1;
+scanf("%d", &alvo);
+for (i = 0; i < 5; i++) {
+    if (v[i] == alvo) {
+        achou = i;
+        break;
+    }
+}
+if (achou != -1)
+    printf("Posição %d\n", achou);
+else
+    printf("Não encontrado\n");
+</script>
+        </div>
+        <div class="card">
+          <h4 class="mt-0">Cuidados</h4>
+          <ul class="small mb-0">
+            <li>O laço começa em <strong>0</strong> e vai até <strong>N-1</strong>.</li>
+            <li>Use <code>&lt;</code>, não <code>&lt;=</code>, quando o limite é o tamanho.</li>
+            <li>Inicialize o acumulador antes do laço.</li>
+            <li>Para achar o maior, comece com <code>v[0]</code>, não com 0.</li>
+            <li><code>sizeof(v) / sizeof(v[0])</code> só funciona onde o vetor foi declarado.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Matrizes</h3>
+      <script type="text/plain" class="code-src" data-title="matriz.c">
+int mat[3][3] = {
+    {1, 2, 3},
+    {4, 5, 6},
+    {7, 8, 10}
+};
+int i, j, traco = 0, secundaria = 0;
+
+for (i = 0; i < 3; i++) {
+    for (j = 0; j < 3; j++) {
+        printf("%4d", mat[i][j]);
+    }
+    printf("\n");
+}
+
+for (i = 0; i < 3; i++) {
+    traco += mat[i][i];          // diagonal principal
+    secundaria += mat[i][2 - i]; // diagonal secundária
+}
+printf("Traço = %d | Secundária = %d\n", traco, secundaria);
+</script>
+      <div class="output">   1   2   3
+   4   5   6
+   7   8  10
+Traço = 16 | Secundária = 15</div>
+      <div class="callout tip">
+        <div class="callout-title">● Fórmulas para decorar</div>
+        <ul class="small mb-0">
+          <li><strong>Diagonal principal:</strong> <code>mat[i][i]</code> (linha == coluna).</li>
+          <li><strong>Diagonal secundária:</strong> <code>mat[i][n - 1 - i]</code>; para 3×3, <code>mat[i][2 - i]</code>.</li>
+          <li><strong>Traço:</strong> soma da diagonal principal.</li>
+          <li><strong>Total de elementos:</strong> linhas × colunas.</li>
+        </ul>
+      </div>
+
+      <h3>Números aleatórios</h3>
+      <p class="small">Em computação não existem números verdadeiramente aleatórios: são <strong>pseudoaleatórios</strong>, gerados por algoritmo. A semente (<em>seed</em>) faz a sequência mudar a cada execução.</p>
+      <script type="text/plain" class="code-src" data-title="aleatorios.c">
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+int main(void) {
+    int i;
+
+    srand((unsigned) time(NULL));   // semente: uma vez, no início
+
+    for (i = 0; i < 5; i++) {
+        printf("%d ", rand() % 100); // 0 a 99
+    }
+    printf("\n");
+    return 0;
+}
+</script>
+      <div class="table-wrap">
+        <table class="mini-table">
+          <thead><tr><th>Objetivo</th><th>Fórmula</th><th>Exemplo</th></tr></thead>
+          <tbody>
+            <tr><td>0 a n-1</td><td><code>rand() % n</code></td><td><code>rand() % 10</code> → 0..9</td></tr>
+            <tr><td>1 a n</td><td><code>1 + rand() % n</code></td><td><code>1 + rand() % 10</code> → 1..10</td></tr>
+            <tr><td>a a b</td><td><code>a + rand() % (b - a + 1)</code></td><td><code>5 + rand() % 11</code> → 5..15</td></tr>
+            <tr><td>0.00 a 1.00</td><td><code>(rand() % 101) / 100.0</code></td><td>gera 0,00 a 1,00</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout danger">
+        <div class="callout-title">● Pegadinhas com rand()</div>
+        <ul class="small mb-0">
+          <li>Sem <code>srand</code>, a sequência é <strong>sempre a mesma</strong> a cada execução.</li>
+          <li><code>srand</code> deve ser chamado <strong>uma vez</strong>, não dentro do laço.</li>
+          <li><code>rand() % 10</code> gera 0 a 9; para 1 a 10, some 1.</li>
+          <li><code>rand() % 10 + 1</code> e <code>1 + rand() % 10</code> são equivalentes.</li>
+          <li>Para reais, divida por <code>100.0</code> (com ponto), não por <code>100</code>.</li>
+        </ul>
+      </div>
+
+      <h3>Leia o código: qual é a saída?</h3>
+      <div class="q">
+        <div class="q-head"><span class="q-num">1</span><span class="q-tag">índices</span></div>
+        <script type="text/plain" class="code-src" data-title="indices.c">
+int v[5] = {10, 20, 30, 40, 50};
+printf("%d\n", v[1] + v[3]);
+printf("%d\n", v[4]);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong></p>
+          <div class="output">60
+50</div>
+          <p><code>v[1]</code> = 20 e <code>v[3]</code> = 40. O último índice de um vetor de 5 posições é 4.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">2</span><span class="q-tag">matriz e laços</span></div>
+        <script type="text/plain" class="code-src" data-title="matriz_saida.c">
+int m[2][3] = {{1,2,3},{4,5,6}};
+int i, j, s = 0;
+for (i = 0; i < 2; i++)
+    for (j = 0; j < 3; j++)
+        if (m[i][j] % 2 == 0) s += m[i][j];
+printf("%d\n", s);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong> <code>12</code></p>
+          <p>Os pares da matriz são 2, 4 e 6. Soma = 12. O laço externo percorre as 2 linhas; o interno, as 3 colunas.</p>
+        </div></details>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">● Ponte para funções (Aula 06)</div>
+        <p class="mb-0">Ao passar um vetor para uma função, você passa o <strong>endereço do primeiro elemento</strong>, não uma cópia. Por isso, alterações dentro da função refletem no vetor original. O tamanho precisa ser passado separadamente.</p>
+      </div>
+    </section>
+
+    <section class="section" id="strings">
+      <div class="section-head">
+        <div class="section-num">06</div>
+        <div>
+          <h2>Strings</h2>
+          <p class="section-sub">Vetores de <code>char</code>, o terminador <code>'\0'</code>, leitura com <code>fgets</code> e a biblioteca <code>string.h</code>.</p>
+        </div>
+        <label class="review"><input type="checkbox" data-review="strings"> revisado</label>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">● Em 30 segundos</div>
+        <p>Em C <strong>não existe um tipo string</strong>: string é um vetor de <code>char</code> terminado pelo caractere <code>'\0'</code>. Toda função de string (<code>strlen</code>, <code>strcpy</code>, <code>strcmp</code>) depende desse terminador. Sem ele, a função continua lendo memória até encontrar um zero por acaso.</p>
+      </div>
+
+      <h3>O terminador '\0'</h3>
+      <p class="small"><code>char nome[] = "Maria";</code> ocupa <strong>6 bytes</strong>: cinco letras + o terminador. O <code>'\0'</code> não aparece na tela e não é contado por <code>strlen</code>, mas precisa existir.</p>
+      <div class="table-wrap">
+        <table class="mini-table">
+          <thead><tr><th>Índice</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Valor</strong></td><td><code>'M'</code></td><td><code>'a'</code></td><td><code>'r'</code></td><td><code>'i'</code></td><td><code>'a'</code></td><td><code>'\0'</code></td></tr>
+            <tr><td><strong>ASCII</strong></td><td>77</td><td>97</td><td>114</td><td>105</td><td>97</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout danger">
+        <div class="callout-title">● Aspas simples vs duplas</div>
+        <p class="mb-0"><code>'A'</code> é <strong>um caractere</strong> (<code>char</code>). <code>"A"</code> é uma <strong>string</strong> de 2 bytes: <code>'A'</code> + <code>'\0'</code>. Trocar uma pela outra é erro clássico de prova.</p>
+      </div>
+
+      <h3>Declaração e inicialização</h3>
+      <script type="text/plain" class="code-src" data-title="strings_decl.c">
+char palavra[20];                         // espaço para 19 chars + '\0'
+char nome[] = "Maria";                    // tamanho 6 (5 + '\0')
+char nome2[10] = "Joao";                  // sobra espaço
+char letras[6] = {'M','a','r','i','a','\0'};
+char nomes[3][10] = {"Joao", "Maria", "Jose"};
+</script>
+      <div class="callout warn">
+        <div class="callout-title">● Dimensione com folga</div>
+        <p class="mb-0"><code>char s[5] = "Maria";</code> não cabe: são 5 letras + <code>'\0'</code> = 6 posições. O compilador pode aceitar com aviso e o terminador fica de fora.</p>
+      </div>
+
+      <h3>Leitura e escrita</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Função</th><th>Lê espaços?</th><th>Limite de tamanho?</th><th>Observação</th></tr></thead>
+          <tbody>
+            <tr><td><code>scanf("%s", s)</code></td><td>Não</td><td>Opcional (<code>%29s</code>)</td><td>Para no primeiro espaço; <strong>não</strong> usa <code>&amp;</code>.</td></tr>
+            <tr><td><code>gets(s)</code></td><td>Sim</td><td>Não</td><td><strong>Insegura</strong>; removida do C11. Não use.</td></tr>
+            <tr><td><code>fgets(s, n, stdin)</code></td><td>Sim</td><td>Sim</td><td>Mantém o <code>'\n'</code>; remove depois.</td></tr>
+            <tr><td><code>printf("%s", s)</code></td><td>—</td><td>—</td><td>Imprime até o <code>'\0'</code>.</td></tr>
+            <tr><td><code>puts(s)</code></td><td>—</td><td>—</td><td>Imprime e adiciona <code>'\n'</code>.</td></tr>
+            <tr><td><code>fputs(s, stdout)</code></td><td>—</td><td>—</td><td>Imprime sem adicionar <code>'\n'</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <script type="text/plain" class="code-src" data-title="fgets.c">
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char nome[30];
+
+    printf("Nome: ");
+    fgets(nome, 30, stdin);              // lê até 29 chars + '\0'
+    nome[strcspn(nome, "\n")] = '\0';    // remove o '\n' do final
+
+    printf("Olá, %s!\n", nome);
+    return 0;
+}
+</script>
+      <div class="callout tip">
+        <div class="callout-title">● Como remover o '\n' do fgets</div>
+        <p class="mb-0"><code>strcspn(nome, "\n")</code> retorna a posição do <code>'\n'</code>. Substituir essa posição por <code>'\0'</code> encerra a string antes da quebra de linha. Sem isso, a saída pode “pular linha” antes da hora.</p>
+      </div>
+
+      <h3>Biblioteca string.h</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Função</th><th>O que faz</th><th>Exemplo</th></tr></thead>
+          <tbody>
+            <tr><td><code>strlen(s)</code></td><td>Retorna o número de caracteres <strong>antes</strong> do <code>'\0'</code>.</td><td><code>strlen("Maria") → 5</code></td></tr>
+            <tr><td><code>strcpy(dest, orig)</code></td><td>Copia <code>orig</code> para <code>dest</code> (inclui <code>'\0'</code>).</td><td><code>strcpy(d, "C")</code></td></tr>
+            <tr><td><code>strcat(dest, orig)</code></td><td>Concatena <code>orig</code> ao final de <code>dest</code>.</td><td><code>strcat(d, "!")</code></td></tr>
+            <tr><td><code>strcmp(a, b)</code></td><td>Compara lexicograficamente.</td><td><code>strcmp("aa","bb") &lt; 0</code></td></tr>
+            <tr><td><code>strncpy(dest, orig, n)</code></td><td>Copia no máximo <code>n</code> caracteres.</td><td><code>strncpy(d, s, 3)</code></td></tr>
+            <tr><td><code>strcspn(s, "\n")</code></td><td>Posição do primeiro caractere da lista.</td><td>remove o <code>'\n'</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout danger">
+        <div class="callout-title">● strcmp NÃO retorna só 0 e 1</div>
+        <p class="mb-0">Retorna <strong>0</strong> se forem iguais, <strong>negativo</strong> se a primeira vier antes e <strong>positivo</strong> se vier depois. Nunca compare strings com <code>==</code>: isso compara endereços, não conteúdo.</p>
+      </div>
+      <script type="text/plain" class="code-src" data-title="strcmp.c">
+char a[] = "ana", b[] = "bruno";
+
+if (strcmp(a, b) == 0) {
+    printf("Iguais\n");
+} else if (strcmp(a, b) < 0) {
+    printf("%s vem antes de %s\n", a, b);
+} else {
+    printf("%s vem depois de %s\n", a, b);
+}
+// ana vem antes de bruno
+</script>
+
+      <h3>Manipulação manual</h3>
+      <div class="grid-2">
+        <div>
+          <h4>Copiar caractere por caractere</h4>
+          <script type="text/plain" class="code-src" data-title="copia_manual.c">
+char origem[] = "C";
+char destino[10];
+int i = 0;
+
+while (origem[i] != '\0') {
+    destino[i] = origem[i];
+    i++;
+}
+destino[i] = '\0';
+</script>
+        </div>
+        <div>
+          <h4>Inverter uma string</h4>
+          <script type="text/plain" class="code-src" data-title="inverter.c">
+char s[100], inv[100];
+int i, n;
+
+fgets(s, 100, stdin);
+s[strcspn(s, "\n")] = '\0';
+n = (int) strlen(s);
+
+for (i = 0; i < n; i++) {
+    inv[i] = s[n - 1 - i];
+}
+inv[n] = '\0';
+printf("%s\n", inv);
+</script>
+        </div>
+      </div>
+      <h4>Contar vogais sem diferenciar maiúsculas</h4>
+      <script type="text/plain" class="code-src" data-title="vogais.c">
+int i, cont = 0;
+for (i = 0; s[i] != '\0'; i++) {
+    char c = s[i];
+    if (c >= 'A' && c <= 'Z') c = c + 32; // maiúscula -> minúscula
+    if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') {
+        cont++;
+    }
+}
+printf("Vogais: %d\n", cont);
+</script>
+
+      <h3>locale.h (últimos slides da Aula 05)</h3>
+      <p class="small">A biblioteca <code>locale.h</code> ajusta formatação regional (números, moeda, datas). <code>setlocale(LC_ALL, "")</code> usa o padrão do sistema operacional; <code>setlocale(LC_ALL, "C")</code> usa o padrão da linguagem C.</p>
+      <script type="text/plain" class="code-src" data-title="locale.c">
+#include <locale.h>
+
+setlocale(LC_ALL, "");        // padrão do sistema
+// setlocale(LC_ALL, "C");    // padrão da linguagem C
+</script>
+      <div class="table-wrap">
+        <table class="mini-table">
+          <thead><tr><th>Constante</th><th>Categoria</th></tr></thead>
+          <tbody>
+            <tr><td><code>LC_ALL</code></td><td>Todas as categorias.</td></tr>
+            <tr><td><code>LC_NUMERIC</code></td><td>Formato numérico (separador decimal).</td></tr>
+            <tr><td><code>LC_MONETARY</code></td><td>Formato monetário.</td></tr>
+            <tr><td><code>LC_TIME</code></td><td>Formato de data/hora.</td></tr>
+            <tr><td><code>LC_CTYPE</code></td><td>Classificação de caracteres.</td></tr>
+            <tr><td><code>LC_COLLATE</code></td><td>Ordenação de strings.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Leia o código: qual é a saída?</h3>
+      <div class="q">
+        <div class="q-head"><span class="q-num">1</span><span class="q-tag">strlen e índice</span></div>
+        <script type="text/plain" class="code-src" data-title="strlen.c">
+char s[] = "Brasil";
+printf("%c\n", s[2]);
+printf("%d\n", (int) strlen(s));
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong></p>
+          <div class="output">a
+6</div>
+          <p>Índices: B=0, r=1, a=2. <code>strlen</code> conta 6 caracteres e não inclui o <code>'\0'</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">2</span><span class="q-tag">strcmp</span></div>
+        <script type="text/plain" class="code-src" data-title="comparacao.c">
+printf("%d\n", strcmp("bb", "aa") > 0);
+printf("%d\n", strcmp("aa", "bb") < 0);
+printf("%d\n", strcmp("bb", "bb") == 0);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong></p>
+          <div class="output">1
+1
+1</div>
+          <p>“bb” vem depois de “aa” (resultado positivo), “aa” vem antes de “bb” (negativo) e strings iguais retornam 0. As três comparações são verdadeiras.</p>
+        </div></details>
+      </div>
+
+      <div class="callout danger">
+        <div class="callout-title">● Erros que mais aparecem</div>
+        <ul class="small mb-0">
+          <li><code>char s[5] = "Maria";</code> — falta espaço para o <code>'\0'</code>.</li>
+          <li><code>if (s == "Maria")</code> — compara endereços; use <code>strcmp</code>.</li>
+          <li><code>scanf("%s", s)</code> — não lê espaços; para frases, use <code>fgets</code>.</li>
+          <li>Esquecer de remover o <code>'\n'</code> que o <code>fgets</code> armazena.</li>
+          <li><code>strcpy(dest, orig)</code> sem verificar se <code>dest</code> tem espaço.</li>
+          <li>String sem <code>'\0'</code>: <code>printf("%s")</code> lê lixo até achar um zero.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="funcoes">
+      <div class="section-head">
+        <div class="section-num">07</div>
+        <div>
+          <h2>Funções <span class="pill p0">P0 · últimos slides</span></h2>
+          <p class="section-sub">Modularização, protótipos, escopo, passagem por valor e por referência, vetores e matrizes como parâmetros.</p>
+        </div>
+        <label class="review"><input type="checkbox" data-review="funcoes"> revisado</label>
+      </div>
+
+      <div class="callout star">
+        <div class="callout-title">★ Por que este bloco é prioridade</div>
+        <p class="mb-0">Funções são o princípio da <strong>modularização</strong>: dividir o programa em blocos reutilizáveis e deixar a <code>main</code> enxuta. Os últimos slides cobram sintaxe, protótipo, retorno, escopo, passagem de parâmetros e vetores/matrizes como argumentos. É aqui que aparecem os erros mais sutis da prova.</p>
+      </div>
+
+      <h3>Sintaxe e anatomia</h3>
+      <script type="text/plain" class="code-src" data-title="funcao.c">
+tipo_de_retorno nome_da_funcao(tipo param1, tipo param2) {
+    // corpo da função
+    return valor;   // obrigatório se o retorno não for void
+}
+</script>
+      <script type="text/plain" class="code-src" data-title="quadrado.c">
+#include <stdio.h>
+
+int quadrado(int a) {
+    return a * a;
+}
+
+int main(void) {
+    int x = 5;
+    printf("%d\n", quadrado(x));   // 25
+    return 0;
+}
+</script>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Elemento</th><th>Papel</th><th>Detalhe de prova</th></tr></thead>
+          <tbody>
+            <tr><td><code>int</code></td><td>Tipo de retorno.</td><td>Se não for <code>void</code>, o <code>return</code> é obrigatório.</td></tr>
+            <tr><td><code>quadrado</code></td><td>Nome da função.</td><td>Segue as regras de identificadores; não comece com número.</td></tr>
+            <tr><td><code>(int a)</code></td><td>Lista de parâmetros.</td><td>Cada parâmetro precisa do seu próprio tipo: <code>(int a, int b)</code>.</td></tr>
+            <tr><td><code>{ ... }</code></td><td>Corpo da função.</td><td>Variáveis declaradas aqui são locais.</td></tr>
+            <tr><td><code>return</code></td><td>Devolve o valor e encerra a função imediatamente.</td><td>Pode haver mais de um <code>return</code> em caminhos diferentes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>void: procedimentos</h3>
+      <div class="grid-2">
+        <div>
+          <script type="text/plain" class="code-src" data-title="void.c">
+void mensagem(void) {
+    printf("Olá!\n");
+}
+
+int main(void) {
+    mensagem();
+    return 0;
+}
+</script>
+        </div>
+        <div class="callout tip mb-0">
+          <div class="callout-title">● void</div>
+          <p class="small mb-0">Função <code>void</code> não retorna valor e é chamada de <strong>procedimento</strong>. Nela, <code>return;</code> apenas encerra a função; não se retorna valor. Já <code>f(void)</code> indica função <strong>sem parâmetros</strong>.</p>
+        </div>
+      </div>
+
+      <h3>Protótipo: quando a função vem depois da main</h3>
+      <script type="text/plain" class="code-src" data-title="prototipo.c">
+#include <stdio.h>
+
+int quadrado(int a);   // protótipo: avisa o compilador antes do uso
+
+int main(void) {
+    printf("%d\n", quadrado(5));
+    return 0;
+}
+
+int quadrado(int a) {  // definição depois da main
+    return a * a;
+}
+</script>
+      <div class="callout warn">
+        <div class="callout-title">● Protótipo vs definição</div>
+        <p class="mb-0">O protótipo termina com <code>;</code> e não tem corpo. A definição tem corpo. Sem o protótipo, o compilador pode assumir um tipo de retorno errado e gerar erro ou comportamento indefinido. Os arquivos <code>.h</code> são, essencialmente, coleções de protótipos.</p>
+      </div>
+
+      <h3>Escopo de variáveis</h3>
+      <script type="text/plain" class="code-src" data-title="escopo.c">
+#include <stdio.h>
+
+int global = 10;          // global: visível em todo o arquivo
+
+void f(void) {
+    int local = 20;       // local: existe só dentro de f()
+    printf("%d %d\n", global, local);
+}
+
+int main(void) {
+    int local = 30;       // outra variável local, independente
+    f();
+    printf("%d\n", local);
+    return 0;
+}
+</script>
+      <div class="output">10 20
+30</div>
+      <div class="grid-2">
+        <div class="callout info mb-0">
+          <div class="callout-title">● Local</div>
+          <p class="small mb-0">Vive apenas dentro do bloco onde foi declarada. Variáveis de funções diferentes não se misturam.</p>
+        </div>
+        <div class="callout info mb-0">
+          <div class="callout-title">● Global</div>
+          <p class="small mb-0">Declarada fora de todas as funções; visível em todas. Se houver uma local com o mesmo nome, a local “esconde” a global (<em>shadowing</em>). Evite globais.</p>
+        </div>
+      </div>
+
+      <h3>Passagem por valor</h3>
+      <p class="small">É o padrão do C para tipos básicos: a função recebe uma <strong>cópia</strong>. Alterar o parâmetro dentro da função <strong>não altera</strong> a variável original.</p>
+      <script type="text/plain" class="code-src" data-title="por_valor.c">
+#include <stdio.h>
+
+void tentaAlterar(int x) {
+    x = 99;
+}
+
+int main(void) {
+    int a = 10;
+    tentaAlterar(a);
+    printf("%d\n", a);   // 10
+    return 0;
+}
+</script>
+
+      <h3>Passagem por referência (simulada com ponteiros)</h3>
+      <p class="small">Em C, para permitir que a função altere a variável original, passamos o <strong>endereço</strong> com <code>&amp;</code> e recebemos com um <strong>ponteiro</strong>; dentro da função, usamos <code>*</code> para acessar o valor apontado. É assim que o <code>scanf</code> funciona.</p>
+      <script type="text/plain" class="code-src" data-title="swap.c">
+#include <stdio.h>
+
+void swap(int *a, int *b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+int main(void) {
+    int x = 10, y = 20;
+
+    swap(&x, &y);                 // passa os endereços
+    printf("x = %d, y = %d\n", x, y); // x = 20, y = 10
+    return 0;
+}
+</script>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Forma</th><th>O que é passado</th><th>Altera o original?</th><th>Exemplo</th></tr></thead>
+          <tbody>
+            <tr><td>Por valor</td><td>Cópia do valor.</td><td>Não.</td><td><code>void f(int x)</code> chamado <code>f(a)</code></td></tr>
+            <tr><td>Por referência (ponteiro)</td><td>Endereço da variável.</td><td>Sim.</td><td><code>void f(int *x)</code> chamado <code>f(&amp;a)</code></td></tr>
+            <tr><td>Vetor</td><td>Endereço do primeiro elemento.</td><td>Sim (o conteúdo).</td><td><code>void f(int v[])</code> chamado <code>f(v)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <div class="callout-title">● A frase que confunde</div>
+        <p class="mb-0">Diz-se que “C só tem passagem por valor”. Mesmo na passagem por referência, o que é copiado é o <strong>endereço</strong>. Por isso, alterar o ponteiro em si não muda o original; alterar <code>*ponteiro</code> muda. Na prova, o importante é: <strong>com <code>&amp;</code> e <code>*</code>, a função consegue alterar a variável do chamador</strong>.</p>
+      </div>
+
+      <h3>Vetores como parâmetros</h3>
+      <script type="text/plain" class="code-src" data-title="media_vetor.c">
+#include <stdio.h>
+
+float media(int v[], int n) {
+    int i, soma = 0;
+    for (i = 0; i < n; i++) {
+        soma += v[i];
+    }
+    return (float) soma / n;
+}
+
+int main(void) {
+    int notas[5] = {7, 8, 6, 9, 10};
+    printf("Média = %.2f\n", media(notas, 5)); // 8.00
+    return 0;
+}
+</script>
+      <div class="callout danger">
+        <div class="callout-title">● Vetor “decai” para ponteiro</div>
+        <p>Estas três declarações são equivalentes: <code>void f(int v[])</code>, <code>void f(int v[5])</code> e <code>void f(int *v)</code>. O tamanho <strong>não</strong> vai junto: passe <code>n</code> separadamente.</p>
+        <p class="mb-0">Dentro da função, <code>sizeof(v)</code> retorna o tamanho do <strong>ponteiro</strong>, não do vetor. Não use isso para descobrir o número de elementos.</p>
+      </div>
+
+      <h3>Matrizes como parâmetros</h3>
+      <script type="text/plain" class="code-src" data-title="matriz_param.c">
+void imprime(int m[][3], int linhas) {
+    int i, j;
+    for (i = 0; i < linhas; i++) {
+        for (j = 0; j < 3; j++) {
+            printf("%4d", m[i][j]);
+        }
+        printf("\n");
+    }
+}
+
+// Equivalentes: int m[3][3], int m[][3], int (*m)[3]
+// A segunda dimensão (colunas) é obrigatória.
+</script>
+
+      <h3>Programa modular dos últimos slides</h3>
+      <script type="text/plain" class="code-src" data-title="matriz_modular.c">
+#include <stdio.h>
+
+void preencherMatriz(int mat[3][3]) {
+    int i, j;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            printf("mat[%d][%d]: ", i, j);
+            scanf("%d", &mat[i][j]);
+        }
+    }
+}
+
+void exibirMatriz(int mat[3][3]) {
+    int i, j;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            printf("%4d", mat[i][j]);
+        }
+        printf("\n");
+    }
+}
+
+int calcularTraco(int mat[3][3]) {
+    int i, traco = 0;
+    for (i = 0; i < 3; i++) {
+        traco += mat[i][i];
+    }
+    return traco;
+}
+
+int main(void) {
+    int mat[3][3];
+
+    preencherMatriz(mat);
+    exibirMatriz(mat);
+    printf("Traço = %d\n", calcularTraco(mat));
+    return 0;
+}
+</script>
+      <div class="callout tip">
+        <div class="callout-title">● O ideal: main enxuta</div>
+        <p class="mb-0">A <code>main</code> deve orquestrar: ler, chamar funções e mostrar resultados. Cada função faz <strong>uma coisa</strong>. Esse é o critério de modularização que os últimos slides destacam.</p>
+      </div>
+
+      <h3>O que uma função pode retornar</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h4 class="mt-0">Pode</h4>
+          <ul class="small mb-0">
+            <li><code>int</code>, <code>float</code>, <code>char</code>, <code>double</code>.</li>
+            <li><code>void</code> (nada).</li>
+            <li><code>struct</code> (Estrutura de Dados).</li>
+            <li>Ponteiros.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 class="mt-0">Não pode diretamente</h4>
+          <ul class="small mb-0">
+            <li>Um vetor “cru” (<code>int[]</code>).</li>
+            <li>Arrays só podem ser retornados dentro de <code>struct</code>.</li>
+            <li>Mais de um valor ao mesmo tempo (sem struct/ponteiros).</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Leia o código: qual é a saída?</h3>
+      <div class="q">
+        <div class="q-head"><span class="q-num">1</span><span class="q-tag">por valor</span></div>
+        <script type="text/plain" class="code-src" data-title="valor_saida.c">
+void dobro(int x) {
+    x = x * 2;
+}
+int main(void) {
+    int a = 7;
+    dobro(a);
+    printf("%d\n", a);
+    return 0;
+}
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong> <code>7</code></p>
+          <p><code>dobro</code> recebe uma cópia de <code>a</code>. A alteração em <code>x</code> não volta para a <code>main</code>. Para alterar, seria <code>void dobro(int *x)</code> e <code>dobro(&amp;a)</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">2</span><span class="q-tag">vetor como parâmetro</span></div>
+        <script type="text/plain" class="code-src" data-title="vetor_param_saida.c">
+void dobra(int v[], int n) {
+    int i;
+    for (i = 0; i < n; i++) {
+        v[i] = v[i] * 2;
+    }
+}
+int main(void) {
+    int v[3] = {1, 2, 3};
+    dobra(v, 3);
+    printf("%d %d %d\n", v[0], v[1], v[2]);
+    return 0;
+}
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong> <code>2 4 6</code></p>
+          <p>O vetor é passado pelo endereço do primeiro elemento. As alterações feitas em <code>v[i]</code> dentro da função refletem no vetor original da <code>main</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">3</span><span class="q-tag">swap com ponteiros</span></div>
+        <script type="text/plain" class="code-src" data-title="swap_saida.c">
+int a = 3, b = 8;
+swap(&a, &b);
+printf("%d %d\n", a, b);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong> <code>8 3</code></p>
+          <p><code>swap</code> recebe os endereços. <code>*a</code> e <code>*b</code> acessam as variáveis originais, então a troca acontece de verdade.</p>
+        </div></details>
+      </div>
+
+      <h3>Checklist antes de escrever uma função</h3>
+      <ul class="checklist small">
+        <li>Qual é o <strong>tipo de retorno</strong>? Se não retorna nada, <code>void</code>.</li>
+        <li>Quais são os <strong>parâmetros</strong> e os tipos de cada um?</li>
+        <li>A função precisa <strong>alterar</strong> o argumento do chamador? Então use ponteiro (<code>*</code>) e passe <code>&amp;</code>.</li>
+        <li>É um <strong>vetor</strong>? Passe também o tamanho <code>n</code>.</li>
+        <li>É uma <strong>matriz</strong>? Informe as colunas: <code>int m[][3]</code>.</li>
+        <li>A função é definida <strong>depois</strong> da <code>main</code>? Declare o protótipo antes.</li>
+        <li>Todo caminho de uma função não-<code>void</code> termina com <code>return</code>?</li>
+      </ul>
+
+      <div class="callout danger">
+        <div class="callout-title">● Erros que mais aparecem</div>
+        <ul class="small mb-0">
+          <li>Função <code>int</code> sem <code>return</code> em algum caminho.</li>
+          <li>Chamar <code>swap(a, b)</code> em vez de <code>swap(&amp;a, &amp;b)</code>.</li>
+          <li>Declarar <code>void f(int *x)</code> e usar <code>x</code> em vez de <code>*x</code>.</li>
+          <li>Definir a função depois da <code>main</code> sem protótipo.</li>
+          <li>Passar vetor e esquecer o tamanho.</li>
+          <li>Usar <code>sizeof</code> dentro da função para descobrir o tamanho do vetor.</li>
+          <li>Retornar um vetor local (memória inválida após o retorno).</li>
+          <li>Confundir <code>void f(void)</code> (sem parâmetros) com <code>void f()</code> (lista não especificada em C antigo).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="recursividade">
+      <div class="section-head">
+        <div class="section-num">08</div>
+        <div>
+          <h2>Recursividade <span class="pill p0">P0 · últimos slides</span></h2>
+          <p class="section-sub">Caso base, caso recursivo, pilha de chamadas, fatorial, Fibonacci e soma linear.</p>
+        </div>
+        <label class="review"><input type="checkbox" data-review="recursividade"> revisado</label>
+      </div>
+
+      <div class="callout star">
+        <div class="callout-title">★ O conceito que fecha a matéria</div>
+        <p class="mb-0">Uma função <strong>recursiva</strong> chama a si mesma. Todo cuidado é pouco: ela precisa de um <strong>caso base</strong> (critério de parada) e de um <strong>caso recursivo</strong> que se aproxime desse base. Sem isso, a função chama infinitamente e estoura a pilha de execução (<em>stack overflow</em>).</p>
+      </div>
+
+      <h3>Estrutura de uma função recursiva</h3>
+      <div class="grid-2">
+        <div class="callout info mb-0">
+          <div class="callout-title">● Caso base</div>
+          <p class="small mb-0">Condição que <strong>encerra</strong> a recursão e retorna um valor conhecido. Ex.: <code>0! = 1</code>, <code>fib(0) = 0</code>, <code>soma(0) = 0</code>.</p>
+        </div>
+        <div class="callout warn mb-0">
+          <div class="callout-title">● Caso recursivo</div>
+          <p class="small mb-0">Chama a função com um problema <strong>menor</strong>, aproximando-se do caso base. Ex.: <code>fat(n - 1)</code>, <code>fib(n - 1)</code>, <code>soma(n - 1)</code>.</p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="stack-frame"><span>fat(4) = 4 * fat(3)</span><span>empilha</span></div>
+        <div class="stack-frame"><span>fat(3) = 3 * fat(2)</span><span>empilha</span></div>
+        <div class="stack-frame"><span>fat(2) = 2 * fat(1)</span><span>empilha</span></div>
+        <div class="stack-frame"><span>fat(1) = 1</span><span>caso base ✓</span></div>
+        <div class="stack-frame"><span>retorna 1 → 2 → 6 → 24</span><span>desempilha</span></div>
+      </div>
+
+      <h3>Fatorial recursivo</h3>
+      <script type="text/plain" class="code-src" data-title="fatorial_rec.c">
+int fat(int n) {
+    if (n <= 1) {          // caso base: 0! = 1 e 1! = 1
+        return 1;
+    }
+    return n * fat(n - 1); // caso recursivo
+}
+</script>
+      <div class="table-wrap">
+        <table class="mini-table">
+          <thead><tr><th>Chamada</th><th>Cálculo</th><th>Resultado</th></tr></thead>
+          <tbody>
+            <tr><td><code>fat(1)</code></td><td>caso base</td><td>1</td></tr>
+            <tr><td><code>fat(2)</code></td><td>2 × fat(1)</td><td>2</td></tr>
+            <tr><td><code>fat(3)</code></td><td>3 × fat(2)</td><td>6</td></tr>
+            <tr><td><code>fat(4)</code></td><td>4 × fat(3)</td><td>24</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout tip">
+        <div class="callout-title">● Definição matemática</div>
+        <p class="mb-0">T(n) = 1 para n = 0 ou n = 1; T(n) = n × T(n − 1) para n &gt; 1. Em C, <code>if (n &lt;= 1) return 1;</code> cobre os dois casos bases.</p>
+      </div>
+
+      <h3>Fibonacci recursivo — e por que evitar</h3>
+      <script type="text/plain" class="code-src" data-title="fibonacci_rec.c">
+int fib(int n) {
+    if (n == 0) return 0;   // caso base
+    if (n == 1) return 1;   // caso base
+    return fib(n - 1) + fib(n - 2); // caso recursivo
+}
+</script>
+      <p class="small"><code>fib(5)</code> = 5. A árvore de chamadas recalcula os mesmos valores várias vezes: <code>fib(3)</code> é calculado mais de uma vez. Para n grande, o custo cresce exponencialmente.</p>
+      <div class="callout danger">
+        <div class="callout-title">● O slide avisa: evitar</div>
+        <p class="mb-0">Fibonacci é um dos casos em que a recursão <strong>deve ser evitada</strong> por ineficiência. A versão iterativa com duas variáveis é O(n) e não consome pilha. Na prova, saiba explicar <strong>por que</strong> a recursiva é lenta: chamadas repetidas dos mesmos subproblemas.</p>
+      </div>
+
+      <h3>Soma linear recursiva</h3>
+      <div class="grid-2">
+        <div>
+          <script type="text/plain" class="code-src" data-title="soma_rec.c">
+int soma(int n) {
+    if (n == 0) {
+        return 0;
+    }
+    return n + soma(n - 1);
+}
+// soma(4) = 4 + 3 + 2 + 1 + 0 = 10
+</script>
+        </div>
+        <div>
+          <script type="text/plain" class="code-src" data-title="potencia_rec.c">
+int potencia(int base, int exp) {
+    if (exp == 0) {
+        return 1;
+    }
+    return base * potencia(base, exp - 1);
+}
+// potencia(2, 3) = 8
+</script>
+        </div>
+      </div>
+
+      <h3>Ordem da impressão: antes ou depois da chamada?</h3>
+      <script type="text/plain" class="code-src" data-title="imprime_rec.c">
+void imprime(int n) {
+    if (n < 0) return;
+    printf("%d ", n);
+    imprime(n - 1);
+}
+// imprime(3) -> 3 2 1 0
+</script>
+      <p class="small">Se o <code>printf</code> viesse <strong>depois</strong> da chamada recursiva, a saída seria <code>0 1 2 3</code>: a pilha “desempilha” na volta. Essa inversão é uma pegadinha clássica.</p>
+
+      <h3>Recursão vs iteração</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Aspecto</th><th>Recursão</th><th>Iteração</th></tr></thead>
+          <tbody>
+            <tr><td>Legibilidade</td><td>Elegante para problemas naturalmente recursivos (árvores, divisão e conquista).</td><td>Simples para contadores e percorrimento de vetores.</td></tr>
+            <tr><td>Memória</td><td>Cada chamada ocupa um quadro na pilha.</td><td>Normalmente usa memória constante.</td></tr>
+            <tr><td>Velocidade</td><td>Pode ser mais lenta pelo custo das chamadas.</td><td>Geralmente mais rápida.</td></tr>
+            <tr><td>Risco</td><td>Sem caso base ou sem aproximação → <em>stack overflow</em>.</td><td>Laço infinito se a condição nunca falhar.</td></tr>
+            <tr><td>Exemplos</td><td>Fatorial, soma, torres de Hanói, busca em árvore.</td><td>Fibonacci, percorrer vetor, menus.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Exercícios 06 — o que pode cair</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h4 class="mt-0">1. Triângulo retângulo</h4>
+          <p class="small mb-0">Ordene os três lados e verifique Pitágoras: <code>a² + b² == c²</code>. A hipotenusa é o maior lado.</p>
+        </div>
+        <div class="card">
+          <h4 class="mt-0">2. max4</h4>
+          <p class="small mb-0">Comece com o primeiro valor e compare com os outros três, atualizando o maior.</p>
+        </div>
+        <div class="card">
+          <h4 class="mt-0">3. chline</h4>
+          <p class="small mb-0">Recebe um caractere e os índices <code>i</code> e <code>j</code>; imprime o caractere nas posições pedidas (ou repete de <code>i</code> a <code>j</code>).</p>
+        </div>
+        <div class="card">
+          <h4 class="mt-0">4. Busca binária</h4>
+          <p class="small mb-0">Vetor <strong>ordenado</strong>; compare com o meio e descarte metade. Retorne o índice ou -1.</p>
+        </div>
+        <div class="card">
+          <h4 class="mt-0">5. Recursiva n até 0</h4>
+          <p class="small mb-0">Caso base <code>n &lt; 0</code>; imprime <code>n</code> e chama <code>n - 1</code>.</p>
+        </div>
+        <div class="card">
+          <h4 class="mt-0">6 e 7. Média e matriz modular</h4>
+          <p class="small mb-0">Vetor + tamanho para a média; três funções para preencher, exibir e calcular o traço da matriz.</p>
+        </div>
+      </div>
+
+      <h4>Exemplo: max4</h4>
+      <script type="text/plain" class="code-src" data-title="max4.c">
+int max4(int a, int b, int c, int d) {
+    int m = a;
+    if (b > m) m = b;
+    if (c > m) m = c;
+    if (d > m) m = d;
+    return m;
+}
+</script>
+
+      <h4>Exemplo: busca binária</h4>
+      <script type="text/plain" class="code-src" data-title="busca_binaria.c">
+int buscaBinaria(int v[], int n, int alvo) {
+    int ini = 0, fim = n - 1, meio;
+
+    while (ini <= fim) {
+        meio = (ini + fim) / 2;
+        if (v[meio] == alvo) return meio;
+        if (v[meio] < alvo) ini = meio + 1;
+        else fim = meio - 1;
+    }
+    return -1; // não encontrado
+}
+</script>
+
+      <h3>Leia o código: qual é a saída?</h3>
+      <div class="q">
+        <div class="q-head"><span class="q-num">1</span><span class="q-tag">fatorial</span></div>
+        <script type="text/plain" class="code-src" data-title="fat_saida.c">
+printf("%d\n", fat(4));
+printf("%d\n", fat(0));
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong></p>
+          <div class="output">24
+1</div>
+          <p><code>fat(4) = 4×3×2×1 = 24</code>. <code>fat(0)</code> cai no caso base <code>n &lt;= 1</code> e retorna 1.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">2</span><span class="q-tag">soma recursiva</span></div>
+        <script type="text/plain" class="code-src" data-title="soma_saida.c">
+printf("%d\n", soma(4));
+printf("%d\n", soma(0));
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong></p>
+          <div class="output">10
+0</div>
+          <p><code>soma(4) = 4 + 3 + 2 + 1 + 0 = 10</code>. <code>soma(0)</code> retorna 0 imediatamente.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">3</span><span class="q-tag">ordem da recursão</span></div>
+        <script type="text/plain" class="code-src" data-title="ordem.c">
+void f(int n) {
+    if (n == 0) return;
+    printf("%d ", n);
+    f(n - 1);
+}
+f(3);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong> <code>3 2 1</code></p>
+          <p>O <code>printf</code> acontece antes da chamada, então imprime na descida. Se estivesse depois de <code>f(n - 1)</code>, a saída seria <code>1 2 3</code>.</p>
+        </div></details>
+      </div>
+
+      <h3>Checklist de recursão</h3>
+      <ul class="checklist small">
+        <li>Existe um <strong>caso base</strong> que retorna sem chamar a função?</li>
+        <li>O caso recursivo <strong>diminui</strong> o problema e chega ao caso base?</li>
+        <li>O valor retornado é <strong>combinado</strong> corretamente (soma, multiplicação, concatenação)?</li>
+        <li>A função não chama a si mesma para o <strong>mesmo</strong> valor (laço infinito)?</li>
+        <li>Para Fibonacci com n grande, a versão <strong>iterativa</strong> é melhor?</li>
+        <li>Você sabe explicar o que acontece na <strong>volta</strong> da recursão (desempilhamento)?</li>
+      </ul>
+
+      <div class="callout danger">
+        <div class="callout-title">● Erros que mais aparecem</div>
+        <ul class="small mb-0">
+          <li>Esquecer o caso base → <em>stack overflow</em>.</li>
+          <li>Chamar <code>fat(n + 1)</code> em vez de <code>fat(n - 1)</code> → nunca chega ao base.</li>
+          <li>Esquecer o <code>return</code> na chamada recursiva.</li>
+          <li>Usar recursão para Fibonacci com n grande sem necessidade.</li>
+          <li>Declarar a função recursiva depois da <code>main</code> sem protótipo.</li>
+          <li>Achar que a recursão “volta” na mesma ordem em que desceu.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="pegadinhas">
+      <div class="section-head">
+        <div class="section-num">09</div>
+        <div>
+          <h2>Laboratório de pegadinhas</h2>
+          <p class="section-sub">Os erros que mais derrubam nota, com o código errado e o corrigido lado a lado.</p>
+        </div>
+        <label class="review"><input type="checkbox" data-review="pegadinhas"> revisado</label>
+      </div>
+
+      <div class="callout danger">
+        <div class="callout-title">● Como usar esta seção</div>
+        <p class="mb-0">Leia o lado <span class="wrong">✗ errado</span>, tente explicar por que está errado e só depois olhe o <span class="right">✓ correto</span>. Se errar, volte à seção correspondente.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="trap">
+          <div class="trap-head">1. Atribuição vs comparação</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>if (x = 5)</code></p>
+            <p><span class="right">✓</span> <code>if (x == 5)</code></p>
+            <p class="tiny muted">O primeiro atribui 5 e testa; como 5 ≠ 0, é sempre verdadeiro.</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">2. Falta de &amp; no scanf</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>scanf("%d", idade);</code></p>
+            <p><span class="right">✓</span> <code>scanf("%d", &amp;idade);</code></p>
+            <p class="tiny muted">Sem o endereço, o scanf escreve em memória inválida.</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">3. Especificador incompatível</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>printf("%d", 3.5);</code></p>
+            <p><span class="right">✓</span> <code>printf("%.1f", 3.5);</code></p>
+            <p class="tiny muted"><code>%d</code> espera inteiro; usar com real é comportamento indefinido.</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">4. Divisão inteira</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>float m = 5 / 2;</code> → 2.0</p>
+            <p><span class="right">✓</span> <code>float m = 5 / 2.0;</code> → 2.5</p>
+            <p class="tiny muted">A divisão acontece antes da atribuição; os dois operandos são inteiros.</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">5. Módulo com float</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>5.5 % 2</code></p>
+            <p><span class="right">✓</span> <code>fmod(5.5, 2)</code> ou use inteiros</p>
+            <p class="tiny muted">O operador <code>%</code> só aceita operandos inteiros.</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">6. Ponto e vírgula indevido</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>if (x &gt; 0); { ... }</code></p>
+            <p><span class="right">✓</span> <code>if (x &gt; 0) { ... }</code></p>
+            <p class="tiny muted">O <code>;</code> encerra o <code>if</code>; o bloco executa sempre. Vale para <code>for</code> e <code>while</code>.</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">7. Fora dos limites do vetor</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>for (i = 0; i &lt;= 5; i++) v[i]</code></p>
+            <p><span class="right">✓</span> <code>for (i = 0; i &lt; 5; i++) v[i]</code></p>
+            <p class="tiny muted">Vetor de 5 posições vai de 0 a 4; <code>v[5]</code> está fora.</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">8. Comparar strings com ==</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>if (s == "Maria")</code></p>
+            <p><span class="right">✓</span> <code>if (strcmp(s, "Maria") == 0)</code></p>
+            <p class="tiny muted"><code>==</code> compara endereços; <code>strcmp</code> compara conteúdo.</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">9. String sem espaço para '\0'</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>char s[5] = "Maria";</code></p>
+            <p><span class="right">✓</span> <code>char s[6] = "Maria";</code></p>
+            <p class="tiny muted">São 5 letras + 1 terminador. Sem ele, as funções de string leem lixo.</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">10. '\n' do fgets</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>fgets(s, 30, stdin); printf("%s!", s);</code></p>
+            <p><span class="right">✓</span> <code>s[strcspn(s, "\n")] = '\0';</code></p>
+            <p class="tiny muted">O <code>fgets</code> guarda o Enter; remova antes de comparar ou imprimir.</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">11. switch sem break</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>case 1: printf("A"); case 2: ...</code></p>
+            <p><span class="right">✓</span> <code>case 1: printf("A"); break;</code></p>
+            <p class="tiny muted">Sem <code>break</code>, o fluxo “cai” nos casos seguintes (<em>fall-through</em>).</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">12. else grudado no if errado</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>if (a) if (b) x(); else y();</code></p>
+            <p><span class="right">✓</span> use chaves para deixar explícito</p>
+            <p class="tiny muted">O <code>else</code> pertence ao <code>if</code> mais próximo. Chaves evitam ambiguidade.</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">13. Função não-void sem return</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>int soma(int a, int b) { printf("%d", a+b); }</code></p>
+            <p><span class="right">✓</span> <code>return a + b;</code> ou mude para <code>void</code></p>
+            <p class="tiny muted">Todo caminho de uma função com retorno precisa devolver um valor.</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">14. sizeof de vetor dentro da função</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>int n = sizeof(v) / sizeof(v[0]);</code></p>
+            <p><span class="right">✓</span> passe <code>n</code> como parâmetro</p>
+            <p class="tiny muted">Dentro da função, <code>v</code> é ponteiro; <code>sizeof(v)</code> é o tamanho do ponteiro.</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">15. srand dentro do laço</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>for (...) { srand(time(NULL)); rand(); }</code></p>
+            <p><span class="right">✓</span> <code>srand(time(NULL));</code> uma vez antes do laço</p>
+            <p class="tiny muted">Semear repetidamente pode gerar a mesma sequência ou padrões previsíveis.</p>
+          </div>
+        </div>
+        <div class="trap">
+          <div class="trap-head">16. Recursão sem caso base</div>
+          <div class="trap-body">
+            <p><span class="wrong">✗</span> <code>int f(int n) { return f(n - 1); }</code></p>
+            <p><span class="right">✓</span> <code>if (n == 0) return 0;</code> antes da chamada</p>
+            <p class="tiny muted">Sem critério de parada, a pilha de chamadas estoura (<em>stack overflow</em>).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="simulado">
+      <div class="section-head">
+        <div class="section-num">10</div>
+        <div>
+          <h2>Simulado</h2>
+          <p class="section-sub">21 questões no estilo da prova, com respostas comentadas escondidas para você testar primeiro.</p>
+        </div>
+        <label class="review"><input type="checkbox" data-review="simulado"> revisado</label>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">● Como fazer</div>
+        <p class="mb-0">Resolva no papel antes de abrir cada resposta. Se errar, volte à seção indicada. As questões cobrem definições, leitura de código, correção de erros, escrita de funções e recursão. <strong>Sem consulta na primeira passada.</strong></p>
+      </div>
+      <div class="score">
+        <span><strong>Parte A:</strong> 5 conceitos</span>
+        <span><strong>Parte B:</strong> 5 saídas</span>
+        <span><strong>Parte C:</strong> 5 erros</span>
+        <span><strong>Parte D:</strong> 3 funções</span>
+        <span><strong>Parte E:</strong> 3 recursões</span>
+        <span><strong>Total:</strong> 21</span>
+      </div>
+
+      <h3>Parte A — Conceitos</h3>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">A1</span><span class="q-tag">definição</span></div>
+        <p>Defina <strong>algoritmo</strong> e cite três características que ele deve ter.</p>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p>Algoritmo é uma <strong>sequência lógica, finita e não ambígua de instruções</strong> que leva à solução de um problema. Características: sequência lógica, ausência de ambiguidade, solução do problema, tempo finito. Um mesmo problema pode ter vários algoritmos.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">A2</span><span class="q-tag">parâmetros</span></div>
+        <p>Explique a diferença entre <strong>passagem por valor</strong> e <strong>passagem por referência</strong> em C. Como simular a passagem por referência?</p>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p>Na passagem por valor, a função recebe uma <strong>cópia</strong>; alterar o parâmetro não altera a variável do chamador. Na passagem por referência, passa-se o <strong>endereço</strong> com <code>&amp;</code>; a função recebe um ponteiro e usa <code>*</code> para alterar o valor original. Em C, isso é uma simulação: o endereço em si ainda é copiado por valor. O <code>scanf</code> usa essa ideia.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">A3</span><span class="q-tag">protótipo</span></div>
+        <p>O que é o <strong>protótipo</strong> de uma função e por que ele é necessário quando a definição vem depois da <code>main</code>?</p>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p>Protótipo é a declaração da função sem o corpo, terminada com <code>;</code>: informa tipo de retorno, nome e tipos dos parâmetros. Sem ele, o compilador encontra a chamada antes de conhecer a assinatura e pode assumir um tipo errado, gerando erro ou comportamento indefinido. Os arquivos <code>.h</code> contêm protótipos.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">A4</span><span class="q-tag">strings</span></div>
+        <p>O que é o caractere <code>'\0'</code> e qual é a diferença entre <code>'A'</code> e <code>"A"</code>?</p>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><code>'\0'</code> é o terminador de string (ASCII 0). Ele marca o fim da sequência; funções como <code>strlen</code> e <code>printf("%s")</code> param nele. <code>'A'</code> é um único <code>char</code> (1 byte). <code>"A"</code> é uma string de 2 bytes: <code>'A'</code> + <code>'\0'</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">A5</span><span class="q-tag">recursão</span></div>
+        <p>Explique <strong>caso base</strong> e <strong>caso recursivo</strong>. O que acontece se o caso base não existir?</p>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p>O caso base é a condição que encerra a recursão e retorna um valor conhecido. O caso recursivo chama a função com um problema menor, aproximando-se do base. Sem caso base, a função se chama indefinidamente e ocorre <em>stack overflow</em> (estouro da pilha de chamadas).</p>
+        </div></details>
+      </div>
+
+      <h3>Parte B — Qual é a saída?</h3>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">B1</span><span class="q-tag">pós-incremento</span></div>
+        <script type="text/plain" class="code-src" data-title="b1.c">
+int x = 5;
+printf("%d\n", x++);
+printf("%d\n", x);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <div class="output">5
+6</div>
+          <p><code>x++</code> usa o valor atual (5) e só depois incrementa. Na segunda linha, <code>x</code> já vale 6.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">B2</span><span class="q-tag">continue</span></div>
+        <script type="text/plain" class="code-src" data-title="b2.c">
+int i, s = 0;
+for (i = 1; i <= 5; i++) {
+    if (i == 3) continue;
+    s += i;
+}
+printf("%d\n", s);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong> <code>12</code></p>
+          <p>O <code>continue</code> pula o 3; soma 1 + 2 + 4 + 5 = 12.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">B3</span><span class="q-tag">vetor</span></div>
+        <script type="text/plain" class="code-src" data-title="b3.c">
+int v[5] = {10, 20, 30, 40, 50};
+printf("%d\n", v[1] + v[3]);
+printf("%d\n", v[4]);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <div class="output">60
+50</div>
+          <p><code>v[1]</code> = 20 e <code>v[3]</code> = 40. O último índice é 4.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">B4</span><span class="q-tag">string</span></div>
+        <script type="text/plain" class="code-src" data-title="b4.c">
+char s[] = "Brasil";
+printf("%c\n", s[2]);
+printf("%d\n", (int) strlen(s));
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <div class="output">a
+6</div>
+          <p>B=0, r=1, a=2. <code>strlen</code> conta 6 caracteres e não inclui o <code>'\0'</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">B5</span><span class="q-tag">por valor</span></div>
+        <script type="text/plain" class="code-src" data-title="b5.c">
+void f(int x) {
+    x = x + 10;
+}
+int main(void) {
+    int a = 5;
+    f(a);
+    printf("%d\n", a);
+    return 0;
+}
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong> <code>5</code></p>
+          <p><code>f</code> recebe uma cópia de <code>a</code>. A alteração em <code>x</code> não afeta a variável original.</p>
+        </div></details>
+      </div>
+
+      <h3>Parte C — Ache o erro</h3>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">C1</span><span class="q-tag">scanf</span></div>
+        <script type="text/plain" class="code-src" data-title="c1.c">
+int idade;
+scanf("%d", idade);
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Erro:</strong> falta o operador de endereço. O <code>scanf</code> precisa saber onde armazenar o valor.</p>
+          <p><strong>Correção:</strong> <code>scanf("%d", &amp;idade);</code></p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">C2</span><span class="q-tag">limite de vetor</span></div>
+        <script type="text/plain" class="code-src" data-title="c2.c">
+int v[5];
+int i;
+for (i = 0; i <= 5; i++) {
+    v[i] = i;
+}
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Erro:</strong> o laço acessa <code>v[5]</code>, que não existe em um vetor de 5 posições (índices 0 a 4).</p>
+          <p><strong>Correção:</strong> <code>for (i = 0; i &lt; 5; i++)</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">C3</span><span class="q-tag">string</span></div>
+        <script type="text/plain" class="code-src" data-title="c3.c">
+char s[5] = "Maria";
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Erro:</strong> “Maria” tem 5 letras + <code>'\0'</code> = 6 posições. O vetor de 5 não comporta o terminador.</p>
+          <p><strong>Correção:</strong> <code>char s[6] = "Maria";</code> ou <code>char s[] = "Maria";</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">C4</span><span class="q-tag">retorno</span></div>
+        <script type="text/plain" class="code-src" data-title="c4.c">
+int soma(int a, int b) {
+    printf("%d\n", a + b);
+}
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Erro:</strong> a função foi declarada como <code>int</code>, mas não retorna valor. Todo caminho de uma função não-<code>void</code> precisa de <code>return</code>.</p>
+          <p><strong>Correção:</strong> <code>return a + b;</code> ou mude o tipo para <code>void</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">C5</span><span class="q-tag">switch</span></div>
+        <script type="text/plain" class="code-src" data-title="c5.c">
+switch (opcao) {
+    case 1:
+        printf("Novo\n");
+    case 2:
+        printf("Abrir\n");
+        break;
+}
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Erro:</strong> falta <code>break</code> no <code>case 1</code>. Se <code>opcao == 1</code>, o programa imprime “Novo” e depois “Abrir” (<em>fall-through</em>).</p>
+          <p><strong>Correção:</strong> adicionar <code>break;</code> após o <code>printf("Novo\n");</code>.</p>
+        </div></details>
+      </div>
+
+      <h3>Parte D — Escreva a função</h3>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">D1</span><span class="q-tag">vetor + retorno</span></div>
+        <p>Escreva <code>int somaVetor(int v[], int n)</code> que retorna a soma dos <code>n</code> elementos do vetor.</p>
+        <details class="answer"><summary>Ver gabarito comentado</summary><div class="answer-body">
+          <script type="text/plain" class="code-src" data-title="gabarito_d1.c">
+int somaVetor(int v[], int n) {
+    int i, soma = 0;
+    for (i = 0; i < n; i++) {
+        soma += v[i];
+    }
+    return soma;
+}
+</script>
+          <p>O acumulador começa em 0; o laço percorre de 0 a <code>n-1</code>; o retorno devolve o total.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">D2</span><span class="q-tag">referência</span></div>
+        <p>Escreva <code>void troca(int *a, int *b)</code> que troca os valores apontados por <code>a</code> e <code>b</code>.</p>
+        <details class="answer"><summary>Ver gabarito comentado</summary><div class="answer-body">
+          <script type="text/plain" class="code-src" data-title="gabarito_d2.c">
+void troca(int *a, int *b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+</script>
+          <p>A variável <code>temp</code> guarda o valor apontado por <code>a</code> antes da primeira alteração. A chamada seria <code>troca(&amp;x, &amp;y);</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">D3</span><span class="q-tag">recursão</span></div>
+        <p>Escreva uma função recursiva <code>int potencia(int base, int exp)</code> que calcula <code>base<sup>exp</sup></code>.</p>
+        <details class="answer"><summary>Ver gabarito comentado</summary><div class="answer-body">
+          <script type="text/plain" class="code-src" data-title="gabarito_d3.c">
+int potencia(int base, int exp) {
+    if (exp == 0) {
+        return 1;
+    }
+    return base * potencia(base, exp - 1);
+}
+</script>
+          <p>Caso base: qualquer número elevado a 0 é 1. Caso recursivo: multiplica a base pela potência com expoente menor.</p>
+        </div></details>
+      </div>
+
+      <h3>Parte E — Recursão e trace</h3>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">E1</span><span class="q-tag">trace</span></div>
+        <p>Mostre as chamadas e o resultado de <code>fat(4)</code> usando:</p>
+        <script type="text/plain" class="code-src" data-title="e1.c">
+int fat(int n) {
+    if (n <= 1) return 1;
+    return n * fat(n - 1);
+}
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <div class="output">fat(4) = 4 * fat(3)
+       = 4 * 3 * fat(2)
+       = 4 * 3 * 2 * fat(1)
+       = 4 * 3 * 2 * 1
+       = 24</div>
+          <p>A chamada desce até o caso base <code>fat(1) = 1</code> e depois retorna multiplicando: 1 → 2 → 6 → 24.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">E2</span><span class="q-tag">ordem da impressão</span></div>
+        <script type="text/plain" class="code-src" data-title="e2.c">
+void f(int n) {
+    if (n == 0) return;
+    f(n - 1);
+    printf("%d ", n);
+}
+int main(void) {
+    f(3);
+    return 0;
+}
+</script>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><strong>Saída:</strong> <code>1 2 3</code></p>
+          <p>O <code>printf</code> vem <strong>depois</strong> da chamada recursiva. A função desce até 0 e imprime na volta: 1, 2, 3. Se o <code>printf</code> viesse antes, a saída seria 3 2 1.</p>
+        </div></details>
+      </div>
+
+      <div class="q">
+        <div class="q-head"><span class="q-num">E3</span><span class="q-tag">Fibonacci</span></div>
+        <p>Qual é o valor de <code>fib(5)</code>? Por que a versão recursiva de Fibonacci é considerada ineficiente?</p>
+        <details class="answer"><summary>Ver resposta comentada</summary><div class="answer-body">
+          <p><code>fib(5) = 5</code>. A sequência é 0, 1, 1, 2, 3, 5. A versão recursiva recalcula os mesmos subproblemas várias vezes (por exemplo, <code>fib(3)</code> aparece em ramos diferentes), gerando crescimento exponencial de chamadas. Para valores grandes, a versão iterativa é muito melhor.</p>
+        </div></details>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">● Correção rápida</div>
+        <p class="mb-0">Errou uma questão de função? Volte à seção 07. Errou recursão? Seção 08. Errou vetor/string? Seções 05 e 06. Errou sintaxe? Seção 09.</p>
+      </div>
+    </section>
+
+    <section class="section" id="cola">
+      <div class="section-head">
+        <div class="section-num">11</div>
+        <div>
+          <h2>Cola final</h2>
+          <p class="section-sub">Tabelas e checklists para a última revisão antes de entrar na prova.</p>
+        </div>
+        <label class="review"><input type="checkbox" data-review="cola"> revisado</label>
+      </div>
+
+      <div class="callout star">
+        <div class="callout-title">★ Última revisão</div>
+        <p class="mb-0">Se você só puder olhar uma coisa antes da prova, olhe esta seção: tipos e especificadores, precedência, funções de string, ponteiros e o template de recursão.</p>
+      </div>
+
+      <h3>Tipos e especificadores</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tipo</th><th>printf</th><th>scanf</th><th>Exemplo</th><th>Cuidado</th></tr></thead>
+          <tbody>
+            <tr><td><code>char</code></td><td><code>%c</code></td><td><code>%c</code></td><td><code>'A'</code></td><td>Aspas simples; <code>"A"</code> é string.</td></tr>
+            <tr><td><code>int</code></td><td><code>%d</code></td><td><code>%d</code></td><td><code>42</code></td><td>Divisão inteira trunca.</td></tr>
+            <tr><td><code>float</code></td><td><code>%f</code></td><td><code>%f</code></td><td><code>3.14f</code></td><td>Use <code>f</code> no literal, se quiser.</td></tr>
+            <tr><td><code>double</code></td><td><code>%f</code></td><td><code>%lf</code></td><td><code>3.14159</code></td><td>No scanf, double é <code>%lf</code>.</td></tr>
+            <tr><td>string</td><td><code>%s</code></td><td><code>%s</code></td><td><code>"Maria"</code></td><td>Sem <code>&amp;</code> no scanf.</td></tr>
+            <tr><td><code>void</code></td><td>—</td><td>—</td><td><code>void f(void)</code></td><td>Sem retorno / sem parâmetros.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Precedência (do maior para o menor)</h3>
+      <div class="card">
+        <p class="formula mb-0">( ) → ++ -- ! (cast) → * / % → + - → &lt; &gt; &lt;= &gt;= → == != → &amp;&amp; → || → ?: → = += -= *= /=</p>
+      </div>
+      <p class="small muted">Na dúvida, use parênteses. Eles não custam nada e evitam a maior parte dos erros de precedência.</p>
+
+      <h3>Funções de string</h3>
+      <div class="table-wrap">
+        <table class="mini-table">
+          <thead><tr><th>Função</th><th>Retorno / efeito</th><th>Exemplo</th></tr></thead>
+          <tbody>
+            <tr><td><code>strlen(s)</code></td><td>Número de caracteres antes do <code>'\0'</code>.</td><td><code>strlen("C") → 1</code></td></tr>
+            <tr><td><code>strcpy(d, o)</code></td><td>Copia <code>o</code> para <code>d</code>.</td><td><code>strcpy(d, "oi")</code></td></tr>
+            <tr><td><code>strcat(d, o)</code></td><td>Concatena <code>o</code> ao final de <code>d</code>.</td><td><code>strcat(d, "!")</code></td></tr>
+            <tr><td><code>strcmp(a, b)</code></td><td>0 igual; &lt;0 a antes; &gt;0 a depois.</td><td><code>strcmp("a","b") &lt; 0</code></td></tr>
+            <tr><td><code>fgets(s, n, stdin)</code></td><td>Lê até <code>n-1</code> chars, aceita espaços, guarda <code>'\n'</code>.</td><td><code>fgets(s, 30, stdin)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Vetor, ponteiro e parâmetro</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h4 class="mt-0">Equivalências</h4>
+          <ul class="small mb-0">
+            <li><code>int v[]</code> como parâmetro = <code>int *v</code>.</li>
+            <li><code>v[i]</code> = <code>*(v + i)</code>.</li>
+            <li><code>&amp;v[i]</code> = <code>v + i</code>.</li>
+            <li>O nome do vetor decai para o endereço do primeiro elemento.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 class="mt-0">Consequências</h4>
+          <ul class="small mb-0">
+            <li>Alterações no vetor dentro da função refletem no original.</li>
+            <li>O tamanho não vai junto: passe <code>n</code>.</li>
+            <li><code>sizeof(v)</code> dentro da função é o tamanho do ponteiro.</li>
+            <li>Matriz: <code>int m[][3]</code> ou <code>int (*m)[3]</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Template de recursão</h3>
+      <script type="text/plain" class="code-src" data-title="template_rec.c">
+tipo funcao(tipo n) {
+    if (caso_base) {
+        return valor_base;
+    }
+    return combinacao(n, funcao(n - 1));
+}
+</script>
+      <div class="table-wrap">
+        <table class="mini-table">
+          <thead><tr><th>Problema</th><th>Caso base</th><th>Caso recursivo</th></tr></thead>
+          <tbody>
+            <tr><td>Fatorial</td><td><code>n &lt;= 1 → 1</code></td><td><code>n * fat(n - 1)</code></td></tr>
+            <tr><td>Soma 1..n</td><td><code>n == 0 → 0</code></td><td><code>n + soma(n - 1)</code></td></tr>
+            <tr><td>Potência</td><td><code>exp == 0 → 1</code></td><td><code>base * potencia(base, exp - 1)</code></td></tr>
+            <tr><td>Fibonacci</td><td><code>n == 0 → 0; n == 1 → 1</code></td><td><code>fib(n-1) + fib(n-2)</code></td></tr>
+            <tr><td>Imprimir n..0</td><td><code>n &lt; 0 → return</code></td><td><code>imprime(n - 1)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Checklist final</h3>
+      <div class="grid-2">
+        <ul class="checklist small">
+          <li><code>main</code> com <code>int</code> e <code>return 0;</code>.</li>
+          <li><code>#include</code> sem <code>;</code> no final.</li>
+          <li><code>scanf</code> com <code>&amp;</code> (exceto string).</li>
+          <li><code>%d</code> para int; <code>%f</code>/<code>%lf</code> para reais.</li>
+          <li><code>==</code> para comparar; <code>=</code> para atribuir.</li>
+          <li>Cuidado com divisão inteira e <code>%</code>.</li>
+          <li>Vetor: índices de 0 a <code>N-1</code>.</li>
+          <li>String sempre com <code>'\0'</code>.</li>
+        </ul>
+        <ul class="checklist small">
+          <li><code>fgets</code>: remover o <code>'\n'</code>.</li>
+          <li><code>strcmp</code> para comparar strings.</li>
+          <li><code>switch</code> com <code>break</code>.</li>
+          <li>Função não-<code>void</code> com <code>return</code>.</li>
+          <li>Protótipo antes da <code>main</code> se necessário.</li>
+          <li>Ponteiro: <code>&amp;</code> na chamada, <code>*</code> na função.</li>
+          <li>Vetor como parâmetro: passe o tamanho.</li>
+          <li>Recursão: caso base + caso que diminui.</li>
+        </ul>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">● Estratégia na prova</div>
+        <p class="mb-0">Comece pelas questões de leitura de código: são rápidas e valem pontos. Nas questões de escrita, declare a função completa (tipo, nome, parâmetros, chaves e <code>return</code>) antes de se preocupar com a lógica. Se travar, faça um trace pequeno com valores concretos.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p><strong>C — Guia de Sobrevivência para a Prova</strong> · Programação e Algoritmos · CIESA · 2026.2</p>
+      <p>Material de estudo produzido a partir dos slides das Aulas 01 a 06 (Prof. André Alves Nogueira, MSc.), do Plano de Ensino e da apostila “Curso de Linguagem C” (UFMG).</p>
+      <ul class="source-list">
+        <li>Slides: Aula 01 — Introdução; Aula 02 — Seleção; Aula 03 — Repetição; Aula 04 — Vetores, Matrizes e Números Aleatórios; Aula 05 — Strings; Aula 06 — Funções e Recursividade.</li>
+        <li>Plano de Ensino — Programação e Algoritmos, 2026.2.</li>
+        <li>UFMG — Curso de Linguagem C (apostila).</li>
+        <li>DEITEL, H. M.; DEITEL, P. J. <em>C: como programar</em>. 6. ed. Pearson, 2011.</li>
+        <li>DAMAS, L. <em>Linguagem C</em>. 10. ed. LTC, 2013.</li>
+        <li>BACKES, A. <em>Linguagem C: completa e descomplicada</em>. Elsevier, 2012.</li>
+      </ul>
+      <p class="tiny">Este resumo é um apoio de estudo e não substitui o material oficial da disciplina. Confira sempre o enunciado e as convenções adotadas pelo professor.</p>
+    </footer>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== TEMA ===== */
+  var root = document.documentElement;
+  var THEME_KEY = 'c-guia-theme';
+  var theme = 'light';
+  try { theme = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+  function applyTheme(t) {
+    root.setAttribute('data-theme', t);
+    var side = document.getElementById('themeBtn');
+    var mobile = document.getElementById('themeBtnMobile');
+    if (side) side.textContent = t === 'dark' ? '☀ Tema' : '◐ Tema';
+    if (mobile) mobile.textContent = t === 'dark' ? '☀' : '◐';
+  }
+  applyTheme(theme);
+  function toggleTheme() {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    applyTheme(theme);
+  }
+  var themeBtn = document.getElementById('themeBtn');
+  var themeBtnMobile = document.getElementById('themeBtnMobile');
+  if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+  if (themeBtnMobile) themeBtnMobile.addEventListener('click', toggleTheme);
+
+  /* ===== MENU MOBILE ===== */
+  var sidebar = document.getElementById('sidebar');
+  var overlay = document.getElementById('overlay');
+  var menuBtn = document.getElementById('menuBtn');
+  function closeMenu() {
+    if (!sidebar) return;
+    sidebar.classList.remove('open');
+    if (overlay) overlay.classList.remove('show');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+  }
+  if (menuBtn && sidebar && overlay) {
+    menuBtn.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      overlay.classList.toggle('show', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+    });
+    overlay.addEventListener('click', closeMenu);
+    document.querySelectorAll('.nav a').forEach(function (a) {
+      a.addEventListener('click', closeMenu);
+    });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeMenu();
+    });
+  }
+
+  /* ===== PROGRESSO E NAVEGAÇÃO ATIVA ===== */
+  var progress = document.getElementById('progress');
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  var sections = navLinks.map(function (a) {
+    return document.querySelector(a.getAttribute('href'));
+  }).filter(Boolean);
+
+  function onScroll() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - doc.clientHeight;
+    if (progress) {
+      progress.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0) + '%';
+    }
+    if (!sections.length) return;
+    var current = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].getBoundingClientRect().top <= 130) current = sections[i];
+    }
+    navLinks.forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current.id);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ===== CHECKBOXES DE REVISÃO ===== */
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('[data-review]'));
+  var REVIEW_KEY = 'c-guia-review';
+  var reviewState = {};
+  try { reviewState = JSON.parse(localStorage.getItem(REVIEW_KEY) || '{}'); } catch (e) { reviewState = {}; }
+  function updateReviewCount() {
+    var el = document.getElementById('reviewCount');
+    if (!el) return;
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    el.textContent = done + '/' + boxes.length;
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!reviewState[b.dataset.review];
+    b.addEventListener('change', function () {
+      reviewState[b.dataset.review] = b.checked;
+      try { localStorage.setItem(REVIEW_KEY, JSON.stringify(reviewState)); } catch (e) {}
+      updateReviewCount();
+    });
+  });
+  updateReviewCount();
+
+  /* ===== TOAST ===== */
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
+  }
+
+  /* ===== REALCE DE SINTAXE ===== */
+  var KEYWORDS = new Set(['auto', 'break', 'case', 'const', 'continue', 'default', 'do', 'else', 'enum', 'extern', 'for', 'goto', 'if', 'register', 'return', 'sizeof', 'static', 'struct', 'switch', 'typedef', 'union', 'volatile', 'while']);
+  var TYPES = new Set(['char', 'double', 'float', 'int', 'long', 'short', 'signed', 'unsigned', 'void', '_Bool', 'size_t', 'FILE']);
+  var FUNCS = new Set(['printf', 'scanf', 'fgets', 'fputs', 'puts', 'putchar', 'getchar', 'gets', 'getch', 'getche', 'strlen', 'strcpy', 'strcat', 'strcmp', 'strncpy', 'strcspn', 'sprintf', 'rand', 'srand', 'time', 'sqrt', 'pow', 'fabs', 'ceil', 'floor', 'fmod', 'setlocale', 'system', 'main', 'malloc', 'free', 'atoi', 'exit', 'swap', 'fat', 'fib', 'soma', 'potencia', 'imprime', 'media', 'quadrado', 'max4', 'buscaBinaria', 'preencherMatriz', 'exibirMatriz', 'calcularTraco']);
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function highlight(src) {
+    var re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(^[ \t]*#[^\n]*)|(\b(?:0[xX][0-9A-Fa-f]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[fF]?)\b)|([A-Za-z_]\w*)/gm;
+    var out = '', last = 0, m;
+    while ((m = re.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var tok = m[0];
+      var cls = '';
+      if (m[1]) cls = 'com';
+      else if (m[2]) cls = 'str';
+      else if (m[3]) cls = 'pre';
+      else if (m[4]) cls = 'num';
+      else if (m[5]) {
+        if (KEYWORDS.has(tok)) cls = 'key';
+        else if (TYPES.has(tok)) cls = 'type';
+        else if (FUNCS.has(tok)) cls = 'fn';
+      }
+      out += cls ? '<span class="tok-' + cls + '">' + esc(tok) + '</span>' : esc(tok);
+      last = m.index + tok.length;
+      if (tok.length === 0) re.lastIndex++;
+    }
+    out += esc(src.slice(last));
+    return out;
+  }
+
+  /* ===== COPIA ===== */
+  function legacyCopy(text) {
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error('copy'));
+    });
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () {
+        return legacyCopy(text);
+      });
+    }
+    return legacyCopy(text);
+  }
+
+  /* ===== CRIA BLOCOS DE CÓDIGO ===== */
+  function makeBlock(src) {
+    var raw = src.textContent.replace(/^\n+/, '').replace(/\s+$/, '');
+    var title = src.dataset.title || 'codigo.c';
+    var block = document.createElement('div');
+    block.className = 'code-block';
+
+    var head = document.createElement('div');
+    head.className = 'code-head';
+    head.innerHTML = '<span class="dots"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i></span><span class="code-title"></span><button class="copy-btn" type="button">copiar</button>';
+    head.querySelector('.code-title').textContent = title;
+
+    var pre = document.createElement('pre');
+    var code = document.createElement('code');
+    code.innerHTML = highlight(raw);
+    pre.appendChild(code);
+
+    block.appendChild(head);
+    block.appendChild(pre);
+
+    head.querySelector('.copy-btn').addEventListener('click', function () {
+      copyText(raw).then(function () {
+        toast('Código copiado!');
+      }).catch(function () {
+        toast('Não foi possível copiar');
+      });
+    });
+
+    src.replaceWith(block);
+  }
+  Array.prototype.slice.call(document.querySelectorAll('script.code-src')).forEach(makeBlock);
+
+  /* ===== EXPANDIR RESPOSTAS DO SIMULADO ===== */
+  var simulado = document.getElementById('simulado');
+  if (simulado) {
+    var bar = document.createElement('div');
+    bar.className = 'tag-row';
+    var expandBtn = document.createElement('button');
+    expandBtn.type = 'button';
+    expandBtn.className = 'side-btn';
+    expandBtn.textContent = 'Expandir todas as respostas';
+    expandBtn.addEventListener('click', function () {
+      var all = Array.prototype.slice.call(simulado.querySelectorAll('details.answer'));
+      var anyClosed = all.some(function (d) { return !d.open; });
+      all.forEach(function (d) { d.open = anyClosed; });
+      expandBtn.textContent = anyClosed ? 'Recolher respostas' : 'Expandir todas as respostas';
+    });
+    bar.appendChild(expandBtn);
+    var score = simulado.querySelector('.score');
+    if (score && score.parentNode) score.parentNode.insertBefore(bar, score.nextSibling);
+    else simulado.appendChild(bar);
+  }
+
+  /* ===== IMPRESSÃO ===== */
+  var printBtn = document.getElementById('printBtn');
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+
+  window.addEventListener('beforeprint', function () {
+    document.querySelectorAll('details').forEach(function (d) {
+      d.dataset.wasOpen = d.open ? '1' : '0';
+      d.open = true;
+    });
+  });
+  window.addEventListener('afterprint', function () {
+    document.querySelectorAll('details').forEach(function (d) {
+      if (d.dataset.wasOpen === '0') d.open = false;
+    });
+  });
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>

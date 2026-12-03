@@ -1,0 +1,7 @@
+# Materiais didáticos originais (PDFs)
+documents/
+*.pdf
+
+# Arquivos de sistema
+Thumbs.db
+.DS_Store
