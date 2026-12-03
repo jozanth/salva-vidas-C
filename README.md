@@ -1,5 +1,11 @@
 # C — Guia de Prova
 
+## ▶ Abrir a aplicação
+
+**[Clique aqui para abrir o guia de estudo](https://jozanth.github.io/salva-vidas-C/)**
+
+> A versão online é publicada pelo GitHub Pages e abre direto no navegador.
+
 Resumo de estudo de linguagem C para a prova de **Programação e Algoritmos (CIESA)**, com foco nos últimos slides: **funções e recursividade**.
 
 ## Conteúdo
@@ -12,7 +18,10 @@ Resumo de estudo de linguagem C para a prova de **Programação e Algoritmos (CI
 
 ## Como usar
 
-Abra o arquivo [`resumo_prova_c.html`](resumo_prova_c.html) no navegador. É uma página única, autocontida e sem dependências externas.
+- **Online:** [abra o guia no GitHub Pages](https://jozanth.github.io/salva-vidas-C/).
+- **Local:** abra o arquivo [`resumo_prova_c.html`](resumo_prova_c.html) no navegador.
+
+É uma página única, autocontida e sem dependências externas.
 
 ## Fonte
 
